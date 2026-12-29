@@ -7,8 +7,113 @@
 <script>/* الوضع الليلي/النهاري: يبدأ من إعداد الجهاز، والزر اللي فوق يبدّله فوراً */
 document.documentElement.setAttribute("data-theme",
   (window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light");</script>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://sdk.minepi.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' https:; connect-src 'self' https://socialchain.app https://*.minepi.com https://*.pinet.com https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com; frame-src 'self' https://socialchain.app https://*.minepi.com https://*.pinet.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://sdk.minepi.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.minepi.com https://socialchain.app; media-src 'self' https:; connect-src 'self' https://socialchain.app https://*.minepi.com https://*.pinet.com https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com; frame-src 'self' https://socialchain.app https://*.minepi.com https://*.pinet.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<script>
+/* Pi Network sign-in (App Studio integration). This runs immediately in
+   <head>, before the entry gate and every section script, so App Studio
+   detects a verified sign-in in its preview. Inside Pi Browser / the
+   App Studio preview it signs in automatically on DOMContentLoaded --
+   never waiting for a button, the gate, or full page load. The
+   accessToken from Pi.authenticate is exchanged with App Studio, and
+   only the identity App Studio returns is trusted. */
+(function(){
+"use strict";
+var LOGIN_URL="https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com/pi/auth/v1/login";
+var sessionToken=null,verifiedUser=null,initPromise=null,authPromise=null,lastError=null;
+var listeners=[];
+function state(){return{user:verifiedUser,error:lastError,pending:!!authPromise,inPi:inPiEnv}}
+function emit(){var st=state();listeners.slice().forEach(function(f){try{f(st)}catch(e){}})}
+function onIncompletePaymentFound(payment){
+  console.warn("Incomplete Pi payment found.",payment);
+}
+function detectPiEnv(){
+  if(/PiBrowser/i.test(navigator.userAgent||""))return true;
+  var hay=[];
+  try{hay.push(document.referrer||"")}catch(e){}
+  try{var ao=window.location.ancestorOrigins;
+    if(ao)for(var i=0;i<ao.length;i++)hay.push(ao[i]);}catch(e){}
+  return /(minepi\.com|pinet\.com|piappengine\.com|appstudio)/i.test(hay.join(" "));
+}
+var inPiEnv=detectPiEnv();
+function waitForSdk(){
+  return new Promise(function(resolve,reject){
+    var tries=0;
+    (function poll(){
+      if(window.Pi&&typeof window.Pi.init==="function"&&
+         typeof window.Pi.authenticate==="function")return resolve(window.Pi);
+      if(++tries>150)return reject(new Error("PI_SDK_UNAVAILABLE"));
+      setTimeout(poll,100);
+    })();
+  });
+}
+function ensureReady(){
+  if(!initPromise){
+    initPromise=waitForSdk()
+      .then(function(Pi){return Pi.init({version:"2.0"})})
+      .catch(function(e){initPromise=null;throw e});
+  }
+  return initPromise;
+}
+function exchangeAccessToken(accessToken){
+  return fetch(LOGIN_URL,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({accessToken:accessToken})
+  }).then(function(response){
+    if(!response.ok)throw new Error("APP_STUDIO_AUTH_FAILED_"+response.status);
+    return response.json();
+  }).then(function(data){
+    if(!data||!data.sessionToken||!data.user||!data.user.uid||!data.user.username)
+      throw new Error("APP_STUDIO_AUTH_INVALID_RESPONSE");
+    /* Session token stays in memory only; never persisted. */
+    sessionToken=data.sessionToken;
+    verifiedUser={uid:data.user.uid,username:data.user.username};
+    return verifiedUser;
+  });
+}
+function signIn(){
+  if(verifiedUser&&sessionToken)return Promise.resolve(verifiedUser);
+  if(authPromise)return authPromise;
+  lastError=null;
+  authPromise=ensureReady().then(function(){
+    return window.Pi.authenticate(["username"],onIncompletePaymentFound);
+  }).then(function(authResult){
+    var accessToken=authResult&&authResult.accessToken;
+    if(!accessToken)throw new Error("PI_ACCESS_TOKEN_MISSING");
+    /* Deliberately ignore uid/username beside the token: App Studio
+       verifies the token against the Pi Platform before answering. */
+    return exchangeAccessToken(accessToken);
+  }).then(function(user){
+    authPromise=null;emit();
+    document.dispatchEvent(new CustomEvent("qamarzuna-pi-user",
+      {detail:{username:user.username}}));
+    return user;
+  }).catch(function(error){
+    authPromise=null;lastError=error;emit();
+    console.error("Pi sign-in failed.",error);
+    throw error;
+  });
+  emit();
+  return authPromise;
+}
+window.QamarzunaPi={
+  signIn:signIn,
+  inPiEnv:function(){return inPiEnv},
+  getUser:function(){return verifiedUser},
+  onChange:function(f){listeners.push(f);f(state())}
+};
+if(inPiEnv){
+  if(document.readyState==="loading"){
+    document.addEventListener("DOMContentLoaded",function(){
+      signIn().catch(function(){});
+    });
+  }else{
+    signIn().catch(function(){});
+  }
+}
+})();
+</script>
 <link rel="icon" href="data:," />
 <title>Qamarzuna | قمرزونا — النموذج الأول</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -915,7 +1020,7 @@ html[data-theme="dark"] .status-pill{background:#4A3608;color:#FFD98A}@media (pr
 
 /* ===== Entry gate: login / sign up / subscription ===== */
 body.gated{overflow:hidden}
-body.gated>*:not(.gate){visibility:hidden}
+body.gated>.season-layer,body.gated>.appbar,body.gated>main,body.gated>footer,body.gated>.bottomnav,body.gated>.ai-fab,body.gated>.ai-chat,body.gated>.settings-bg{display:none}
 .gate{position:fixed;inset:0;z-index:100;overflow-y:auto;color:#fff;
   background:
     radial-gradient(2px 2px at 14% 16%,rgba(255,255,255,.85) 50%,transparent 51%),
@@ -970,6 +1075,10 @@ html[data-theme="dark"] .gate-tabs button.on{background:var(--teal2);color:#0622
 .bio-btn.on{border-style:solid;border-color:var(--good);box-shadow:0 0 0 3px rgba(23,114,69,.25)}
 .bio-btn.on svg{color:var(--good)}
 .gate-status{color:var(--teal2);font-weight:700;font-size:14px;min-height:24px;margin-top:10px;text-align:center}
+.gate-pi{margin-top:18px;text-align:center}
+.gate-pi-btn{width:100%;font-size:17px;padding:15px;border:0;border-radius:16px;background:#5B2D8E;color:#fff;font-weight:800;box-shadow:0 10px 24px rgba(91,45,142,.35)}
+.gate-pi-btn:disabled{opacity:.75;cursor:wait}
+.gate-pi .pi-auth-status{text-align:center}
 @media(max-width:480px){.plan-grid{grid-template-columns:1fr}.plan{min-height:0}
   .method-btn{font-size:13.5px}.bio-grid{grid-template-columns:1fr 1fr}}
 
@@ -3734,6 +3843,11 @@ html[data-theme="dark"] .dex-sec-btn{background:#7B3FC4}
       <p class="gate-occ"><svg aria-hidden="true"><use href="#i-sparkle"/></svg><span id="gateOccTxt"></span></p>
     </div>
 
+    <div class="gate-pi">
+      <button class="gate-pi-btn" id="gatePiBtn" type="button">تسجيل الدخول بـ Pi <span aria-hidden="true">π</span></button>
+      <p class="pi-auth-status" id="gatePiStatus" aria-live="polite"></p>
+    </div>
+
     <div class="gate-tabs" role="group" aria-label="تسجيل الدخول أو إنشاء حساب">
       <button type="button" id="gateTabLogin" class="on" aria-pressed="true">تسجيل الدخول</button>
       <button type="button" id="gateTabSignup" aria-pressed="false">إنشاء حساب واشتراك</button>
@@ -3787,8 +3901,9 @@ html[data-theme="dark"] .dex-sec-btn{background:#7B3FC4}
     </form>
 
     <div class="note warn"><svg><use href="#i-shield"/></svg>
-      <p><b>ده نموذج تجريبي:</b> مفيش بيانات حقيقية بتتجمع أو بتتحفظ أو بتتبعت لأي حد،
-      والأسعار اللي فوق <b>أمثلة للعرض بس</b> ومفيش دفع حقيقي هنا.
+      <p><b>ده نموذج تجريبي:</b> تسجيل الدخول بـ Pi بس هو الحقيقي هنا — بيأكد هويتك
+      مع Pi وApp Studio من غير ما يطلب كلمة سر محفظتك أبداً. باقي البيانات ما بتتجمعش
+      ولا بتتحفظ ولا بتتبعت لأي حد، والأسعار اللي فوق <b>أمثلة للعرض بس</b> ومفيش دفع حقيقي هنا.
       ما تكتبش كلمة مرورك الحقيقية، وأزرار فيسبوك والبصمة والوجه هنا
       <b>واجهة تجريبية بس</b> — مفيش ربط حقيقي بفيسبوك ومفيش أي بيانات بيومترية بتتجمع.
       التفعيل الحقيقي للبصمة أو الوجه بيكون <b>على جهازك نفسه وبموافقتك</b>،
@@ -6966,122 +7081,83 @@ renderMethods();
 })();
 </script>
 <script>
+/* Pi sign-in UI wiring. The actual authentication starts in <head>
+   (window.QamarzunaPi) so App Studio detects it in the preview; this
+   script only reflects its state on the buttons and opens the gate
+   once Pi sign-in is verified. */
 (function(){
 "use strict";
-var signInButtons=["piSignInBtn","piMallSignInBtn","piMallProfileBtn"]
+var buttons=["gatePiBtn","piSignInBtn","piMallSignInBtn","piMallProfileBtn"]
   .map(function(id){return document.getElementById(id)}).filter(Boolean);
-var authStatuses=["piAuthStatus","piMallAuthStatus","piMallProfileStatus"]
+var statuses=["gatePiStatus","piAuthStatus","piMallAuthStatus","piMallProfileStatus"]
   .map(function(id){return document.getElementById(id)}).filter(Boolean);
-var sessionToken=null;
-var verifiedUser=null;
-var initPromise=null;
-var authPromise=null;
-
-function setAuthStatus(message,isSuccess){
-  authStatuses.forEach(function(el){
+var entered=false;
+function setStatus(message,isSuccess){
+  statuses.forEach(function(el){
     el.textContent=message;
     el.classList.toggle("ok",Boolean(isSuccess));
   });
 }
-function setSignInButtons(text,disabled){
-  signInButtons.forEach(function(b){b.textContent=text;b.disabled=disabled});
-}
-
-function onIncompletePaymentFound(payment){
-  console.warn("Incomplete Pi payment found.",payment);
-  setAuthStatus("وجدنا عملية دفع Pi غير مكتملة. كمّلها أو ألغها من Pi Browser قبل أي عملية جديدة.");
-}
-
-function ensurePiReady(){
-  if(!window.Pi||typeof window.Pi.init!=="function"||typeof window.Pi.authenticate!=="function"){
-    return Promise.reject(new Error("PI_SDK_UNAVAILABLE"));
-  }
-  if(!initPromise){
-    initPromise=Promise.resolve(window.Pi.init({version:"2.0",sandbox:false})).catch(function(error){
-      initPromise=null;
-      throw error;
-    });
-  }
-  return initPromise;
-}
-
-async function exchangeAccessToken(accessToken){
-  var response=await fetch("https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com/pi/auth/v1/login",{
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({accessToken:accessToken})
+function setButtons(text,disabled){
+  buttons.forEach(function(b){
+    if(b.id==="gatePiBtn")b.innerHTML=text+' <span aria-hidden="true">π</span>';
+    else b.textContent=text;
+    b.disabled=disabled;
   });
-  if(!response.ok){
-    throw new Error("APP_STUDIO_AUTH_FAILED_"+response.status);
-  }
-  var data=await response.json();
-  if(!data||!data.sessionToken||!data.user||!data.user.uid||!data.user.username){
-    throw new Error("APP_STUDIO_AUTH_INVALID_RESPONSE");
-  }
-  /* Only the identity returned by App Studio is trusted. The session token
-     stays in memory for this page session and is never persisted. */
-  sessionToken=data.sessionToken;
-  verifiedUser={uid:data.user.uid,username:data.user.username};
-  return verifiedUser;
 }
-
-async function performPiSignIn(){
-  await ensurePiReady();
-  var authResult=await window.Pi.authenticate(["username"],onIncompletePaymentFound);
-  var accessToken=authResult&&authResult.accessToken;
-  if(!accessToken){
-    throw new Error("PI_ACCESS_TOKEN_MISSING");
-  }
-  /* Deliberately ignore any uid or username returned beside the access
-     token: App Studio verifies the token and returns the trusted identity. */
-  return exchangeAccessToken(accessToken);
-}
-
-function signInWithPi(){
-  if(sessionToken&&verifiedUser){
-    document.dispatchEvent(new CustomEvent("qamarzuna-pi-user",{detail:{username:verifiedUser.username}}));
-    setAuthStatus("أنت مسجل الدخول بحساب Pi: "+verifiedUser.username,true);
-    return Promise.resolve(verifiedUser);
-  }
-  if(authPromise){
-    return authPromise;
-  }
-  setSignInButtons("جارٍ تسجيل الدخول بـ Pi…",true);
-  setAuthStatus("بنأكد هويتك مع Pi…");
-  authPromise=performPiSignIn().then(function(user){
-    document.dispatchEvent(new CustomEvent("qamarzuna-pi-user",{detail:{username:user.username}}));
-    setSignInButtons("مرحباً، "+user.username,true);
-    setAuthStatus("تم تسجيل الدخول بنجاح بحساب Pi: "+user.username,true);
-    return user;
-  }).catch(function(error){
-    console.error("Pi sign-in failed.",error);
-    setSignInButtons("حاول تسجيل الدخول بـ Pi تاني",false);
-    if(error&&error.message==="PI_SDK_UNAVAILABLE"){
-      setAuthStatus("تسجيل الدخول بـ Pi بيشتغل من داخل Pi Browser. افتح قمرزونا من هناك وحاول تاني.");
-    }else if(error&&/^APP_STUDIO_AUTH/.test(error.message||"")){
-      setAuthStatus("Pi أكّد هويتك، بس خادم App Studio ما ردّش دلوقتي. حاول تاني بعد شوية من داخل Pi Browser.");
-    }else{
-      setAuthStatus("ما قدرناش نكمل تسجيل الدخول بـ Pi. حاول تاني من داخل Pi Browser.");
+function enterAfterPiSignIn(username){
+  if(entered)return;
+  entered=true;
+  var gate=document.getElementById("gate");
+  if(gate&&!gate.hidden){
+    gate.hidden=true;
+    document.body.classList.remove("gated");
+    var toast=document.getElementById("toast");
+    var toastTxt=document.getElementById("toastTxt");
+    if(toast&&toastTxt){
+      toastTxt.textContent="أهلاً بيك في قمرزونا! سجّلت دخولك بحساب Pi: "+username;
+      toast.classList.add("show");
+      setTimeout(function(){toast.classList.remove("show")},3600);
     }
-    return null;
-  }).then(function(result){
-    authPromise=null;
-    return result;
-  });
-  return authPromise;
+  }
 }
-
-signInButtons.forEach(function(b){b.addEventListener("click",signInWithPi)});
-
-/* Inside Pi Browser, start authentication on load. Outside it, wait for the
-   button so ordinary browsers do not get a failing Pi authentication attempt. */
-var inPiBrowser=/PiBrowser/i.test(navigator.userAgent||"");
-if(inPiBrowser){
-  window.addEventListener("load",function(){signInWithPi();});
-}else if(!window.Pi){
-  setAuthStatus("تسجيل الدخول بـ Pi بيشتغل من داخل Pi Browser على شبكة Pi Network. افتح قمرزونا من هناك، ومفيش أي كلمات سر محفظة هتتطلب منك هنا أبداً.");
+function render(st){
+  if(st.user){
+    setButtons("مرحباً، "+st.user.username,true);
+    setStatus("تم تسجيل الدخول بنجاح بحساب Pi: "+st.user.username,true);
+    enterAfterPiSignIn(st.user.username);
+    return;
+  }
+  if(st.pending){
+    setButtons("جارٍ تسجيل الدخول بـ Pi…",true);
+    setStatus("بنأكد هويتك مع Pi… وافق على تسجيل الدخول لو ظهرت لك نافذة Pi.");
+    return;
+  }
+  if(st.error){
+    setButtons("حاول تسجيل الدخول بـ Pi تاني",false);
+    if(st.error.message==="PI_SDK_UNAVAILABLE"){
+      setStatus("تسجيل الدخول بـ Pi بيشتغل من داخل Pi Browser. افتح قمرزونا من هناك واضغط الزر تاني.");
+    }else if(/^APP_STUDIO_AUTH/.test(st.error.message||"")){
+      setStatus("Pi أكّد هويتك، بس خادم App Studio ما ردّش دلوقتي. اضغط الزر وحاول تاني بعد شوية.");
+    }else{
+      setStatus("ما قدرناش نكمل تسجيل الدخول بـ Pi. اضغط الزر وحاول تاني من داخل Pi Browser.");
+    }
+    return;
+  }
+  setButtons("تسجيل الدخول بـ Pi",false);
+  setStatus(st.inPi
+    ?"تسجيل دخول Pi هيبدأ تلقائياً…"
+    :"أنت بره Pi Browser دلوقتي: تقدر تتصفح قمرزونا عادي، وتسجيل الدخول بـ Pi بيكمل من داخل Pi Browser. قمرزونا لن يطلب أبداً كلمات سر محفظتك.");
+}
+buttons.forEach(function(b){
+  b.addEventListener("click",function(){
+    if(window.QamarzunaPi)window.QamarzunaPi.signIn().catch(function(){});
+  });
+});
+if(window.QamarzunaPi){
+  window.QamarzunaPi.onChange(render);
 }else{
-  setAuthStatus("أنت بره Pi Browser دلوقتي: تقدر تتصفح قمرزونا عادي، وتسجيل الدخول بـ Pi بيكمل من داخل Pi Browser. قمرزونا لن يطلب أبداً كلمات سر محفظتك.");
+  setStatus("تسجيل الدخول بـ Pi بيشتغل من داخل Pi Browser على شبكة Pi Network.");
 }
 })();
 </script>
