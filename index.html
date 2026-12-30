@@ -21,6 +21,7 @@ document.documentElement.setAttribute("data-theme",
 "use strict";
 var LOGIN_URL="https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com/pi/auth/v1/login";
 var sessionToken=null,verifiedUser=null,initPromise=null,authPromise=null,lastError=null;
+var apiToken=null,apiUser=null;
 var listeners=[];
 function state(){return{user:verifiedUser,error:lastError,pending:!!authPromise,inPi:inPiEnv}}
 function emit(){var st=state();listeners.slice().forEach(function(f){try{f(st)}catch(e){}})}
@@ -69,7 +70,12 @@ function exchangeAccessToken(accessToken){
     /* Session token stays in memory only; never persisted. */
     sessionToken=data.sessionToken;
     verifiedUser={uid:data.user.uid,username:data.user.username};
-    return verifiedUser;
+    return fetch("https://qamarzuna-api-test.abdoabdoh87.workers.dev/api/auth/pi",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({accessToken:accessToken})
+    }).then(function(r){if(!r.ok)throw new Error("QAMARZUNA_API_AUTH_FAILED_"+r.status);return r.json()})
+    .then(function(api){apiToken=api.token;apiUser=api.user;return verifiedUser})
+    .catch(function(e){console.error("Qamarzuna API sign-in failed.",e);return verifiedUser});
   });
 }
 function signIn(){
@@ -101,6 +107,8 @@ window.QamarzunaPi={
   signIn:signIn,
   inPiEnv:function(){return inPiEnv},
   getUser:function(){return verifiedUser},
+  apiToken:function(){return apiToken},
+  apiUser:function(){return apiUser},
   onChange:function(f){listeners.push(f);f(state())}
 };
 if(inPiEnv){
@@ -2581,6 +2589,33 @@ html[data-theme="dark"] .dex-sec-btn{background:#7B3FC4}
     <h3>إعلانات حقيقية من خادم قمرزونا</h3>
     <p class="sub" id="realListingsStatus">جارٍ الاتصال بخادم التجربة…</p>
     <div class="ad-grid" id="realListingsGrid"></div>
+  </div>
+  <div class="panel" id="realAdPanel" style="margin-bottom:18px">
+    <h3>انشر إعلاناً حقيقياً</h3>
+    <p class="sub" id="realAdStatus">سجّل دخولك بـ Pi من داخل Pi Browser، وبعدين املأ الإعلان. هيروح للمراجعة الأول ومش هيظهر للناس قبل الاعتماد.</p>
+    <form id="realAdForm">
+      <div class="field"><label for="realAdTitle">عنوان الإعلان</label>
+        <input id="realAdTitle" type="text" maxlength="120" required placeholder="مثال: سماعات بلوتوث بحالة ممتازة"></div>
+      <div class="form-grid">
+        <div class="field"><label for="realAdCategory">التصنيف</label>
+          <select id="realAdCategory" required>
+            <option value="electronics">إلكترونيات</option><option value="home">البيت</option>
+            <option value="clothes">ملابس</option><option value="food">أكل وحلويات</option>
+            <option value="services">خدمات</option><option value="other">أخرى</option>
+          </select></div>
+        <div class="field"><label for="realAdCity">المدينة</label>
+          <input id="realAdCity" type="text" maxlength="80" placeholder="مثال: سكاكا"></div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label for="realAdPrice">السعر بـ Pi (اختياري)</label>
+          <input id="realAdPrice" type="number" min="0" step="0.0000001" placeholder="مثال: 2.5"></div>
+        <div class="field"><label for="realAdCondition">الحالة</label>
+          <select id="realAdCondition"><option value="used">مستعمل</option><option value="new">جديد</option><option value="service">خدمة</option></select></div>
+      </div>
+      <div class="field"><label for="realAdDesc">الوصف</label>
+        <textarea id="realAdDesc" maxlength="1000" required placeholder="اكتب تفاصيل الإعلان وحالته وطريقة المعاينة أو التواصل…"></textarea></div>
+      <button class="btn btn-primary" type="submit" style="width:100%">أرسل الإعلان للمراجعة</button>
+    </form>
   </div>
   <div class="search"><svg><use href="#i-search"/></svg>
     <input type="search" id="prodSearch" placeholder="دوّر على منتج أو متجر…" aria-label="البحث في السوق"></div>
@@ -8677,6 +8712,42 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
       }).join("");
     })
     .catch(function(){status.textContent="تعذر الاتصال بخادم التجربة دلوقتي. جرّب تحديث الصفحة بعد شوية."});
+})();
+</script>
+<script>
+(function(){
+  var API="https://qamarzuna-api-test.abdoabdoh87.workers.dev";
+  var form=document.getElementById("realAdForm"),status=document.getElementById("realAdStatus");
+  if(!form)return;
+  function token(){return window.QamarzunaPi&&window.QamarzunaPi.apiToken?window.QamarzunaPi.apiToken():null}
+  function refresh(){
+    var u=window.QamarzunaPi&&window.QamarzunaPi.apiUser?window.QamarzunaPi.apiUser():null;
+    if(token()&&u)status.textContent="مسجل دخولك بـ Pi باسم "+u.pi_username+" ✅ املأ الإعلان وهيروح للمراجعة قبل الظهور.";
+  }
+  document.addEventListener("qamarzuna-pi-user",function(){setTimeout(refresh,500)});
+  refresh();
+  form.addEventListener("submit",function(e){
+    e.preventDefault();
+    if(!token()){
+      status.textContent="لازم تسجيل Pi الأول. افتح قمرزونا من داخل Pi Browser واستنى ثواني، وبعدين جرّب تاني.";
+      if(window.QamarzunaPi)window.QamarzunaPi.signIn().then(refresh).catch(function(){});
+      return;
+    }
+    var price=document.getElementById("realAdPrice").value;
+    var body={
+      title:document.getElementById("realAdTitle").value.trim(),
+      description:document.getElementById("realAdDesc").value.trim(),
+      category:document.getElementById("realAdCategory").value,
+      city:document.getElementById("realAdCity").value.trim()||null,
+      condition:document.getElementById("realAdCondition").value
+    };
+    if(price!=="")body.price_pi=Number(price);
+    status.textContent="جارٍ إرسال الإعلان للمراجعة…";
+    fetch(API+"/api/listings",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token()},body:JSON.stringify(body)})
+      .then(function(r){return r.json().catch(function(){return{}}).then(function(d){if(!r.ok)throw new Error((d.error&&d.error.message)||("HTTP "+r.status));return d})})
+      .then(function(){form.reset();status.textContent="وصل إعلانك للمراجعة ✅ مش هيظهر للناس قبل الاعتماد."})
+      .catch(function(err){status.textContent="ما قدرناش نبعت الإعلان: "+err.message});
+  });
 })();
 </script>
 </body>
