@@ -2754,6 +2754,20 @@ html[data-theme="dark"] .dex-sec-btn{background:#7B3FC4}
       <button class="btn" type="button" data-service-go="admin">قبول ورفض الإعلانات</button>
     </div>
   </div>
+  <div class="panel" id="serviceAdPanel" style="display:none;margin-bottom:18px">
+    <h3>انشر إعلان خدمة</h3>
+    <p class="sub">الإعلان هيروح للمراجعة قبل ما يظهر في الخدمات.</p>
+    <form id="serviceAdForm">
+      <div class="field"><label for="serviceAdTitle">عنوان الخدمة</label>
+        <input id="serviceAdTitle" type="text" maxlength="120" required placeholder="مثال: كهربائي في سكاكا"></div>
+      <div class="field"><label for="serviceAdCity">المدينة</label>
+        <input id="serviceAdCity" type="text" maxlength="80" required placeholder="مثال: سكاكا"></div>
+      <div class="field"><label for="serviceAdDesc">وصف الخدمة</label>
+        <textarea id="serviceAdDesc" maxlength="2000" required placeholder="اكتب تفاصيل خدمتك"></textarea></div>
+      <button class="btn btn-primary" type="submit" style="margin-top:14px">إرسال للمراجعة</button>
+      <p class="sub" id="serviceAdStatus" aria-live="polite"></p>
+    </form>
+  </div>
   <div class="panel" id="serviceListingsPanel" style="margin-bottom:18px">
     <h3>إعلانات خدمات حقيقية</h3>
     <p class="sub" id="serviceListingsStatus">جارٍ الاتصال بخادم قمرزونا…</p>
@@ -9222,6 +9236,41 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
   document.getElementById("notifyRead").addEventListener("click",function(){
     localStorage.setItem("qamarNotifyRead",items.map(function(x){return x.id}).join(","));
     setBadges(0);
+  });
+})();
+</script>
+<script>
+(function(){
+  var panel=document.getElementById("serviceAdPanel");
+  var publishBtn=document.querySelector('[data-service-go="publish"]');
+  if(publishBtn)publishBtn.addEventListener("click",function(e){
+    e.stopImmediatePropagation();e.preventDefault();
+    panel.style.display=panel.style.display==="none"?"":"none";
+    if(panel.style.display!=="none")panel.scrollIntoView({behavior:"smooth"});
+  },true);
+  document.getElementById("serviceAdForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var status=document.getElementById("serviceAdStatus");
+    var token=window.QamarzunaPi&&window.QamarzunaPi.apiToken?window.QamarzunaPi.apiToken():null;
+    if(!token){status.textContent="سجل دخولك بـPi الأول من أول الصفحة.";return}
+    status.textContent="جاري إرسال الإعلان...";
+    fetch("https://qamarzuna-api-test.abdoabdoh87.workers.dev/api/listings",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
+      body:JSON.stringify({
+        title:document.getElementById("serviceAdTitle").value.trim(),
+        description:document.getElementById("serviceAdDesc").value.trim(),
+        category:"services",
+        city:document.getElementById("serviceAdCity").value.trim(),
+        condition:"service",
+        price_pi:null
+      })
+    }).then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})})
+      .then(function(x){
+        status.textContent=x.ok?"وصل إعلانك للمراجعة ✅ بعد القبول هيظهر في الخدمات.":
+          "ما اتبعتش الإعلان، جرّب تاني.";
+        if(x.ok)e.target.reset();
+      }).catch(function(){status.textContent="حصلت مشكلة في الاتصال، جرّب تاني."});
   });
 })();
 </script>
