@@ -2305,6 +2305,36 @@ html[data-theme="dark"] .dex-sec-btn{background:#7B3FC4}
 #supportFab svg{width:30px;height:30px}
 #supportFab span{position:absolute;bottom:-18px;font-size:12px;font-weight:700;color:#0f766e;text-shadow:0 1px 0 #fff}
 @keyframes supportFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.05)}}
+</style><style>
+#view-pimall>.mall{display:none!important}
+.mall2{direction:rtl;background:#f4f7fb;border-radius:24px;overflow:hidden;color:#10233f}
+.mall2-head{background:linear-gradient(135deg,#123f8f,#0b2d6b);color:#fff;padding:16px}
+.mall2-top{display:flex;align-items:center;gap:10px}
+.mall2-logo{width:46px;height:46px;border-radius:14px;background:#f59e0b;display:grid;place-items:center;font-weight:900;font-size:24px}
+.mall2 h2{margin:0;font-size:26px}.mall2 small{opacity:.85}
+.mall2-search{margin-top:14px;background:#fff;border-radius:999px;padding:12px 16px;color:#64748b}
+.mall2-price{margin:14px;background:linear-gradient(135deg,#1557c0,#0b2d6b);color:#fff;border-radius:20px;padding:18px;display:flex;justify-content:space-between;align-items:center}
+.mall2-price b{font-size:34px}
+.mall2-promo{margin:0 14px 14px;border-radius:22px;padding:22px;color:#fff;background:linear-gradient(135deg,#10b981,#047857);min-height:130px}
+.mall2-promo.alt{background:linear-gradient(135deg,#8b5cf6,#6d28d9)}
+.mall2-promo button,.mall2-add{border:0;border-radius:999px;background:#fff;color:#065f46;padding:9px 18px;font-weight:800}
+.mall2-sec{padding:4px 14px 16px}.mall2-sec h3{margin:8px 0 12px}
+.mall2-cats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center;font-size:13px}
+.mall2-cat{background:#fff;border-radius:18px;padding:14px 4px}.mall2-cat i{display:block;font-size:28px;font-style:normal}
+.mall2-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.mall2-card{background:#fff;border-radius:20px;padding:12px;position:relative}
+.mall2-img{height:110px;border-radius:16px;background:linear-gradient(135deg,#e0f2fe,#fef3c7);display:grid;place-items:center;font-size:52px}
+.mall2-off{position:absolute;top:18px;right:18px;background:#ef4444;color:#fff;border-radius:999px;padding:3px 8px;font-size:12px;font-weight:800}
+.mall2-card h4{margin:10px 0 4px;font-size:16px}.mall2-rate{color:#f59e0b;font-size:13px}
+.mall2-buy{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.mall2-buy b{color:#0b2d6b;font-size:18px}
+.mall2-add{background:#f59e0b;color:#fff;width:38px;height:38px;padding:0;font-size:24px}
+.mall2-nav{position:sticky;bottom:0;background:#fff;border-top:1px solid #e2e8f0;display:grid;grid-template-columns:repeat(5,1fr);text-align:center;padding:10px 2px;font-size:12px}
+.mall2-nav button{border:0;background:none;font:inherit;color:#475569}.mall2-nav b{display:block;font-size:22px}
+.mall2-tools{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.mall2-tools button{border:0;border-radius:16px;background:#fff;padding:16px;font:inherit;font-weight:800;color:#0b2d6b}
+.mall2-lang{margin:0 14px 14px;background:#fff;border-radius:18px;padding:14px}
+.mall2-lang select{width:100%;padding:12px;border-radius:12px;border:1px solid #cbd5e1;font:inherit}
 </style></head>
 <body class="gated">
 <div id="qamarIntro" role="dialog" aria-label="افتتاحية قمرزونا">
@@ -3358,6 +3388,45 @@ html[data-theme="dark"] .dex-sec-btn{background:#7B3FC4}
 
 <!-- ================= PI MALL (11th section) ================= -->
 <section class="view" id="view-pimall">
+<div class="mall2" id="mall2">
+  <div class="mall2-head">
+    <div class="mall2-top"><div class="mall2-logo">π</div>
+      <div><h2 data-i18n="title">مول Pi</h2><small data-i18n="subtitle">قمرزونا · تسوق وخدمات</small></div>
+      <div style="margin-inline-start:auto" data-i18n="city">📍 سكاكا</div></div>
+    <div class="mall2-search" data-i18n="search">🔍 ابحث عن منتجات، فئات، خدمات...</div>
+  </div>
+  <div class="mall2-price"><div><small>π / USD</small><br><b>1.3621</b></div><div data-i18n="demoPrice">سعر تجريبي للعرض</div></div>
+  <div class="mall2-promo" id="mallPromo">
+    <h3 data-i18n="promo1">اشتراك شهري ذكي</h3>
+    <p data-i18n="promo1sub">وفّر أكثر على طلباتك الشهرية</p>
+    <button type="button" data-i18n="subscribe">اشترك الآن</button>
+  </div>
+  <div class="mall2-lang">
+    <label for="mallLang"><b data-i18n="language">اللغة</b></label>
+    <select id="mallLang"></select>
+  </div>
+  <div class="mall2-sec"><h3 data-i18n="categories">تصفح الفئات</h3>
+    <div class="mall2-cats" id="mallCats2"></div></div>
+  <div class="mall2-sec"><h3 data-i18n="tools">أدواتي</h3>
+    <div class="mall2-tools">
+      <button type="button" data-mall-tab="real" data-i18n="realAds">الإعلانات الحقيقية</button>
+      <button type="button" data-mall-tab="publish" data-i18n="publish">انشر إعلاناً</button>
+      <button type="button" data-mall-tab="mine" data-i18n="myAds">إعلاناتي</button>
+      <button type="button" data-mall-tab="messages" data-i18n="messages">رسائلي</button>
+      <button type="button" data-mall-tab="admin" data-i18n="admin">الإدارة</button>
+      <button type="button" id="mallCartBtn"><span data-i18n="cart">سلة التسوق</span> (<span id="mallCartCount">0</span>)</button>
+    </div></div>
+  <div class="mall2-sec"><h3 data-i18n="products">جميع المنتجات</h3>
+    <div class="mall2-grid" id="mallProducts"></div></div>
+  <nav class="mall2-nav">
+    <button type="button"><b>⌂</b><span data-i18n="home">الرئيسية</span></button>
+    <button type="button"><b>⌕</b><span data-i18n="searchNav">البحث</span></button>
+    <button type="button" id="mallCartBtn2"><b>🛒</b><span data-i18n="cart">سلة التسوق</span></button>
+    <button type="button"><b>▦</b><span data-i18n="categories">الفئات</span></button>
+    <button type="button" data-mall-tab="mine"><b>👤</b><span data-i18n="account">حسابي</span></button>
+  </nav>
+</div>
+
   <div class="mall">
     <div class="mall-head">
       <div class="mall-top">
@@ -9058,5 +9127,62 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
 </script>
 <button id="supportFab" type="button" data-go="support" aria-label="فتح الدعم" title="الدعم">
 <svg aria-hidden="true"><use href="#i-support"/></svg><span>الدعم</span></button>
+<script>
+(function(){
+  var cats=[["🥦","أغذية"],["👕","ملابس"],["📱","إلكترونيات"],["🏠","منزل"],["💄","جمال"],["🧸","أطفال"],["🏋️","رياضة"],["💧","عناية"]];
+  var products=[
+    ["🫒","زيت زيتون بكر ممتاز 750 مل",8.8970,4.9,17],
+    ["🥛","حليب طازج كامل الدسم 1 لتر",2.5040,4.8,17],
+    ["🌴","تمر مجدول فاخر 500 جرام",8.9949,4.9,0],
+    ["🍚","أرز بسمتي 2 كيلو",4.1967,4.6,0],
+    ["🥚","بيض بلدي طازج 30 حبة",6.4909,4.7,25],
+    ["🍯","عسل طبيعي نقي 500 جرام",14.9822,4.8,35],
+    ["🍅","طماطم عضوية طازجة 1 كيلو",3.4973,4.7,28],
+    ["🎒","حقيبة ظهر رياضية خفيفة 30L",54.9628,4.8,27]
+  ];
+  document.getElementById("mallCats2").innerHTML=cats.map(function(c){
+    return '<div class="mall2-cat"><i>'+c[0]+'</i>'+c[1]+'</div>'}).join("");
+  document.getElementById("mallProducts").innerHTML=products.map(function(p){
+    return '<article class="mall2-card">'+(p[4]?'<span class="mall2-off">-'+p[4]+'%</span>':'')+
+    '<div class="mall2-img">'+p[0]+'</div><h4>'+p[1]+'</h4>'+
+    '<div class="mall2-rate">★ '+p[3]+'</div>'+
+    '<div class="mall2-buy"><b>π '+p[2].toFixed(4)+'</b>'+
+    '<button class="mall2-add" type="button" aria-label="أضف للسلة">+</button></div></article>'}).join("");
+  var cart=0;
+  function add(){cart++;document.getElementById("mallCartCount").textContent=cart}
+  document.querySelectorAll(".mall2-add").forEach(function(b){b.addEventListener("click",add)});
+  function showCart(){alert(cart?("في السلة "+cart+" منتج تجريبي"):"سلة التسوق فارغة")}
+  document.getElementById("mallCartBtn").addEventListener("click",showCart);
+  document.getElementById("mallCartBtn2").addEventListener("click",showCart);
+  document.querySelectorAll("[data-mall-tab]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var tab=document.querySelector('[data-market-tab="'+b.getAttribute("data-mall-tab")+'"]');
+      if(tab){tab.click();tab.scrollIntoView({behavior:"smooth"})}
+    })});
+  var promo=document.getElementById("mallPromo"),alt=false;
+  setInterval(function(){alt=!alt;promo.classList.toggle("alt",alt);
+    promo.querySelector("h3").textContent=alt?"قائمتك الأسبوعية":"اشتراك شهري ذكي";
+    promo.querySelector("p").textContent=alt?"اقتراحات جاهزة لطلبات الأسبوع":"وفّر أكثر على طلباتك الشهرية";
+  },4000);
+  var langs=[["ar","العربية"],["en","English"],["fr","Français"],["es","Español"],["de","Deutsch"],["it","Italiano"],["pt","Português"],["ru","Русский"],["tr","Türkçe"],["ur","اردو"],["hi","हिन्दी"],["bn","বাংলা"],["id","Bahasa Indonesia"],["ms","Bahasa Melayu"],["zh","中文"],["ja","日本語"],["ko","한국어"],["fa","فارسی"],["ps","پښتو"],["sw","Kiswahili"],["ha","Hausa"],["yo","Yorùbá"],["am","አማርኛ"],["nl","Nederlands"],["pl","Polski"],["uk","Українська"],["vi","Tiếng Việt"],["th","ไทย"],["tl","Filipino"],["he","עברית"]];
+  var sel=document.getElementById("mallLang");
+  sel.innerHTML=langs.map(function(l){return '<option value="'+l[0]+'">'+l[1]+'</option>'}).join("");
+  var dict={
+    en:{title:"Pi Mall",subtitle:"Qamarzuna · Shopping & Services",city:"📍 Sakaka",search:"🔍 Search products, categories, services...",demoPrice:"Demo price",promo1:"Smart monthly subscription",promo1sub:"Save more on monthly orders",subscribe:"Subscribe now",language:"Language",categories:"Browse categories",tools:"My tools",realAds:"Real listings",publish:"Post a listing",myAds:"My listings",messages:"My messages",admin:"Admin",cart:"Cart",products:"All products",home:"Home",searchNav:"Search",account:"Account"},
+    fr:{title:"Mall Pi",subtitle:"Qamarzuna · Achats et services",search:"🔍 Rechercher produits, catégories, services...",language:"Langue",categories:"Catégories",products:"Tous les produits",cart:"Panier",account:"Compte"},
+    es:{title:"Mall Pi",subtitle:"Qamarzuna · Compras y servicios",search:"🔍 Buscar productos, categorías, servicios...",language:"Idioma",categories:"Categorías",products:"Todos los productos",cart:"Carrito",account:"Cuenta"},
+    tr:{title:"Pi Mall",subtitle:"Qamarzuna · Alışveriş ve Hizmetler",search:"🔍 Ürün, kategori, hizmet ara...",language:"Dil",categories:"Kategoriler",products:"Tüm ürünler",cart:"Sepet",account:"Hesabım"},
+    ur:{title:"Pi مال",subtitle:"قمرزونا · خریداری اور خدمات",search:"🔍 مصنوعات، اقسام، خدمات تلاش کریں...",language:"زبان",categories:"اقسام",products:"تمام مصنوعات",cart:"ٹوکری",account:"میرا اکاؤنٹ"}
+  };
+  var original={};
+  document.querySelectorAll("#mall2 [data-i18n]").forEach(function(el){original[el.getAttribute("data-i18n")]=el.textContent});
+  sel.addEventListener("change",function(){
+    var d=dict[sel.value]||{};
+    document.querySelectorAll("#mall2 [data-i18n]").forEach(function(el){
+      var k=el.getAttribute("data-i18n");el.textContent=d[k]||original[k]});
+    document.getElementById("mall2").dir=(["ar","ur","fa","ps","he"].indexOf(sel.value)>=0)?"rtl":"ltr";
+  });
+})();
+</script>
 </body>
 </html>
