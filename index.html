@@ -2306,7 +2306,7 @@ html[data-theme="dark"] .dex-sec-btn{background:#7B3FC4}
 #supportFab span{position:absolute;bottom:-18px;font-size:12px;font-weight:700;color:#0f766e;text-shadow:0 1px 0 #fff}
 @keyframes supportFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.05)}}
 </style><style>
-#view-pimall>.mall{display:none!important}
+#view-pimall>.mall,#marketTabs{display:none!important}
 .mall2{direction:rtl;background:#f4f7fb;border-radius:24px;overflow:hidden;color:#10233f}
 .mall2-head{background:linear-gradient(135deg,#123f8f,#0b2d6b);color:#fff;padding:16px}
 .mall2-top{display:flex;align-items:center;gap:10px}
@@ -9113,7 +9113,7 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
     var nav=document.querySelector('[data-go="pimall"]');
     if(nav)nav.click();
     setTimeout(function(){
-      var tab=document.querySelector('[data-market-tab="'+target+'"]');
+      var tab=document.querySelector('[data-mall-tab="'+target+'"]');
       if(tab)tab.click();
       if(target==="publish"){
         var cat=document.getElementById("realAdCategory");
@@ -9154,10 +9154,21 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
   function showCart(){alert(cart?("في السلة "+cart+" منتج تجريبي"):"سلة التسوق فارغة")}
   document.getElementById("mallCartBtn").addEventListener("click",showCart);
   document.getElementById("mallCartBtn2").addEventListener("click",showCart);
+  var panelMap={real:"realListingsPanel",publish:"realAdPanel",mine:"myAdsPanel",messages:"messagesPanel",admin:"adminPanel"};
+  Object.keys(panelMap).forEach(function(k){
+    var el=document.getElementById(panelMap[k]);if(el)el.style.display="none"});
   document.querySelectorAll("[data-mall-tab]").forEach(function(b){
     b.addEventListener("click",function(){
-      var tab=document.querySelector('[data-market-tab="'+b.getAttribute("data-mall-tab")+'"]');
-      if(tab){tab.click();tab.scrollIntoView({behavior:"smooth"})}
+      var key=b.getAttribute("data-mall-tab");
+      Object.keys(panelMap).forEach(function(k){
+        var el=document.getElementById(panelMap[k]);
+        if(el)el.style.display=(k===key)?"":"none"});
+      var target=document.getElementById(panelMap[key]);
+      if(target){
+        target.scrollIntoView({behavior:"smooth"});
+        var refresh=target.querySelector("button");
+        if(refresh&&/حدّث|تحديث/.test(refresh.textContent))refresh.click();
+      }
     })});
   var promo=document.getElementById("mallPromo"),alt=false;
   setInterval(function(){alt=!alt;promo.classList.toggle("alt",alt);
