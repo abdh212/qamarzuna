@@ -2306,7 +2306,7 @@ html[data-theme="dark"] .dex-sec-btn{background:#7B3FC4}
 #supportFab span{position:absolute;bottom:-18px;font-size:12px;font-weight:700;color:#0f766e;text-shadow:0 1px 0 #fff}
 @keyframes supportFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.05)}}
 </style><style>
-#view-pimall>.mall,#marketTabs{display:none!important}
+#view-pimall>.mall,#marketTabs,#view-pimall>.view-head{display:none!important}
 .mall2{direction:rtl;background:#f4f7fb;border-radius:24px;overflow:hidden;color:#10233f}
 .mall2-head{background:linear-gradient(135deg,#123f8f,#0b2d6b);color:#fff;padding:16px}
 .mall2-top{display:flex;align-items:center;gap:10px}
@@ -3393,13 +3393,13 @@ html[data-theme="dark"] .dex-sec-btn{background:#7B3FC4}
     <div class="mall2-top"><div class="mall2-logo">π</div>
       <div><h2 data-i18n="title">مول Pi</h2><small data-i18n="subtitle">قمرزونا · تسوق وخدمات</small></div>
       <div style="margin-inline-start:auto" data-i18n="city">📍 سكاكا</div></div>
-    <div class="mall2-search" data-i18n="search">🔍 ابحث عن منتجات، فئات، خدمات...</div>
+    <input class="mall2-search" id="mallSearch2" type="search" placeholder="🔍 ابحث عن منتجات، فئات، خدمات..." style="width:100%;border:0;font:inherit">
   </div>
   <div class="mall2-price"><div><small>π / USD</small><br><b>1.3621</b></div><div data-i18n="demoPrice">سعر تجريبي للعرض</div></div>
   <div class="mall2-promo" id="mallPromo">
     <h3 data-i18n="promo1">اشتراك شهري ذكي</h3>
     <p data-i18n="promo1sub">وفّر أكثر على طلباتك الشهرية</p>
-    <button type="button" data-i18n="subscribe">اشترك الآن</button>
+    <button type="button" id="mallPromoBtn" data-i18n="subscribe">اشترك الآن</button>
   </div>
   <div class="mall2-lang">
     <label for="mallLang"><b data-i18n="language">اللغة</b></label>
@@ -3419,10 +3419,10 @@ html[data-theme="dark"] .dex-sec-btn{background:#7B3FC4}
   <div class="mall2-sec"><h3 data-i18n="products">جميع المنتجات</h3>
     <div class="mall2-grid" id="mallProducts"></div></div>
   <nav class="mall2-nav">
-    <button type="button"><b>⌂</b><span data-i18n="home">الرئيسية</span></button>
-    <button type="button"><b>⌕</b><span data-i18n="searchNav">البحث</span></button>
+    <button type="button" id="mallNavHome"><b>⌂</b><span data-i18n="home">الرئيسية</span></button>
+    <button type="button" id="mallNavSearch"><b>⌕</b><span data-i18n="searchNav">البحث</span></button>
     <button type="button" id="mallCartBtn2"><b>🛒</b><span data-i18n="cart">سلة التسوق</span></button>
-    <button type="button"><b>▦</b><span data-i18n="categories">الفئات</span></button>
+    <button type="button" id="mallNavCats"><b>▦</b><span data-i18n="categories">الفئات</span></button>
     <button type="button" data-mall-tab="mine"><b>👤</b><span data-i18n="account">حسابي</span></button>
   </nav>
 </div>
@@ -9092,8 +9092,8 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
   var head=document.createElement("div");
   head.className="view-head";
   head.innerHTML="<h2>مول Pi</h2><p>إعلانات البيع الحقيقية ونشر الإعلانات وإعلاناتي ورسائلي والإدارة، كلها هنا في مكان واحد. إعلانات الخدمات في قسم الخدمات.</p>";
-  mall.insertBefore(head,mall.firstChild);
-  mall.insertBefore(frag,head.nextSibling);
+  var mall2=document.getElementById("mall2");
+  if(mall2){mall.insertBefore(frag,mall2.nextSibling)}else{mall.appendChild(frag)}
   market.style.display="none";
   var tabs=document.getElementById("marketTabs");
   if(tabs){
@@ -9193,6 +9193,32 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
       var k=el.getAttribute("data-i18n");el.textContent=d[k]||original[k]});
     document.getElementById("mall2").dir=(["ar","ur","fa","ps","he"].indexOf(sel.value)>=0)?"rtl":"ltr";
   });
+})();
+</script>
+<script>
+(function activateMall(){
+  function go(id){var el=document.getElementById(id);if(el)el.scrollIntoView({behavior:"smooth"})}
+  var search=document.getElementById("mallSearch2");
+  if(search)search.addEventListener("input",function(){
+    var q=search.value.trim();
+    document.querySelectorAll(".mall2-card").forEach(function(c){
+      c.style.display=(!q||c.textContent.indexOf(q)>=0)?"":"none"});
+  });
+  var promo=document.getElementById("mallPromoBtn");
+  if(promo)promo.addEventListener("click",function(){go("mallProducts")});
+  document.querySelectorAll(".mall2-cat").forEach(function(c){
+    c.style.cursor="pointer";
+    c.addEventListener("click",function(){
+      if(search){search.value=c.textContent.replace(/[^\u0600-\u06FF ]/g,"").trim();
+        search.dispatchEvent(new Event("input"))}
+      go("mallProducts");
+    })});
+  var home=document.getElementById("mallNavHome");
+  if(home)home.addEventListener("click",function(){go("mall2")});
+  var ns=document.getElementById("mallNavSearch");
+  if(ns)ns.addEventListener("click",function(){go("mallSearch2");if(search)search.focus()});
+  var nc=document.getElementById("mallNavCats");
+  if(nc)nc.addEventListener("click",function(){go("mallCats2")});
 })();
 </script>
 </body>
