@@ -2617,6 +2617,12 @@ html[data-theme="dark"] .dex-sec-btn{background:#7B3FC4}
       <button class="btn btn-primary" type="submit" style="width:100%">أرسل الإعلان للمراجعة</button>
     </form>
   </div>
+  <div class="panel" id="adminPanel" hidden style="margin-bottom:18px">
+    <h3>لوحة إدارة قمرزونا</h3>
+    <p class="sub" id="adminStatus">جارٍ تحميل الإعلانات اللي مستنية المراجعة…</p>
+    <div id="adminPending"></div>
+    <button class="btn" type="button" id="adminRefresh" style="width:100%">حدّث قائمة المراجعة</button>
+  </div>
   <div class="search"><svg><use href="#i-search"/></svg>
     <input type="search" id="prodSearch" placeholder="دوّر على منتج أو متجر…" aria-label="البحث في السوق"></div>
   <div class="chips" id="prodChips"></div>
@@ -8748,6 +8754,49 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
       .then(function(){form.reset();status.textContent="وصل إعلانك للمراجعة ✅ مش هيظهر للناس قبل الاعتماد."})
       .catch(function(err){status.textContent="ما قدرناش نبعت الإعلان: "+err.message});
   });
+})();
+</script>
+<script>
+(function(){
+  var API="https://qamarzuna-api-test.abdoabdoh87.workers.dev";
+  var panel=document.getElementById("adminPanel"),box=document.getElementById("adminPending"),
+      status=document.getElementById("adminStatus"),refreshBtn=document.getElementById("adminRefresh");
+  if(!panel)return;
+  function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function token(){return window.QamarzunaPi&&window.QamarzunaPi.apiToken?window.QamarzunaPi.apiToken():null}
+  function user(){return window.QamarzunaPi&&window.QamarzunaPi.apiUser?window.QamarzunaPi.apiUser():null}
+  function load(){
+    var u=user(); if(!token()||!u||u.role!=="admin"){panel.hidden=true;return}
+    panel.hidden=false; status.textContent="جارٍ تحميل الإعلانات اللي مستنية المراجعة…";
+    fetch(API+"/api/admin/listings/pending?limit=50",{headers:{"Authorization":"Bearer "+token()}})
+      .then(function(r){return r.json().catch(function(){return{}}).then(function(d){if(!r.ok)throw new Error((d.error&&d.error.message)||("HTTP "+r.status));return d})})
+      .then(function(d){
+        var items=d.listings||[];
+        if(!items.length){box.innerHTML="";status.textContent="مفيش إعلانات مستنية المراجعة دلوقتي ✅";return}
+        status.textContent="في "+items.length+" إعلان مستني قرارك:";
+        box.innerHTML=items.map(function(x){
+          return '<article class="prod" style="margin:12px 0;padding:14px"><h4>'+esc(x.title)+'</h4>'+
+            '<p>'+esc(x.description)+'</p><p class="sub">'+esc(x.city||"بدون مدينة")+' · '+esc(x.category)+
+            (x.price_pi!=null?' · '+esc(x.price_pi)+' Pi':' · السعر عند التواصل')+'</p>'+
+            '<div style="display:flex;gap:10px;margin-top:10px">'+
+            '<button class="btn btn-primary" type="button" data-review="approve" data-id="'+esc(x.id)+'" style="flex:1">قبول</button>'+
+            '<button class="btn" type="button" data-review="reject" data-id="'+esc(x.id)+'" style="flex:1">رفض</button></div></article>';
+        }).join("");
+      })
+      .catch(function(e){status.textContent="ما قدرناش نحمّل قائمة المراجعة: "+e.message});
+  }
+  box.addEventListener("click",function(e){
+    var b=e.target.closest("[data-review]"); if(!b)return;
+    var action=b.getAttribute("data-review"),id=b.getAttribute("data-id");
+    b.disabled=true; status.textContent=action==="approve"?"جارٍ قبول الإعلان…":"جارٍ رفض الإعلان…";
+    fetch(API+"/api/admin/listings/"+encodeURIComponent(id)+"/"+action,{method:"POST",headers:{"Authorization":"Bearer "+token()}})
+      .then(function(r){return r.json().catch(function(){return{}}).then(function(d){if(!r.ok)throw new Error((d.error&&d.error.message)||("HTTP "+r.status));return d})})
+      .then(function(){status.textContent=action==="approve"?"اتقبل الإعلان وبقى ظاهر للناس ✅":"اترفض الإعلان ومش هيظهر للناس.";load()})
+      .catch(function(err){b.disabled=false;status.textContent="ما قدرناش ننفذ القرار: "+err.message});
+  });
+  refreshBtn.addEventListener("click",load);
+  document.addEventListener("qamarzuna-pi-user",function(){setTimeout(load,300)});
+  load();
 })();
 </script>
 </body>
