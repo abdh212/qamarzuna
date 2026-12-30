@@ -2283,8 +2283,41 @@ html[data-theme="dark"] .dex-sec-btn{background:#7B3FC4}
 .dex-code-box b{font-family:Rubik,sans-serif;font-size:30px;letter-spacing:6px;direction:ltr;display:block}
 @media(max-width:560px){.dex-sec-item{padding:14px 12px}.dex-sec-ico{width:44px;height:44px}}
 </style>
-<style>#view-payments,#view-weather,#view-pidex{display:none!important}</style></head>
+<style>#view-payments,#view-weather,#view-pidex{display:none!important}</style><style>
+#qamarIntro{position:fixed;inset:0;z-index:9999;overflow:hidden;background:#07131f;color:#fff;display:grid;place-items:center;font-family:inherit}
+#qamarIntro .door{position:absolute;top:0;bottom:0;width:51%;background:linear-gradient(135deg,#12334d,#07131f 65%);transition:transform 1.6s cubic-bezier(.7,0,.2,1);z-index:3}
+#qamarIntro .door.right{right:0;border-left:2px solid rgba(255,214,120,.75);transform-origin:right}
+#qamarIntro .door.left{left:0;border-right:2px solid rgba(255,214,120,.75);transform-origin:left}
+#qamarIntro.open .door.right{transform:perspective(900px) rotateY(-72deg)}
+#qamarIntro.open .door.left{transform:perspective(900px) rotateY(72deg)}
+#qamarIntro .light{position:absolute;inset:-20%;background:radial-gradient(circle at 50% 48%,rgba(255,244,190,.98),rgba(255,205,92,.72) 18%,rgba(64,196,190,.34) 42%,transparent 68%);opacity:0;transform:scale(.55);transition:all 1.8s ease;z-index:1}
+#qamarIntro.open .light{opacity:1;transform:scale(1.15)}
+#qamarIntro .intro-in{position:relative;z-index:2;text-align:center;padding:24px;opacity:0;transform:translateY(18px) scale(.94);transition:all 1.2s ease .55s}
+#qamarIntro.open .intro-in{opacity:1;transform:none}
+#qamarIntro .moon{font-size:76px;line-height:1;color:#ffe49a;text-shadow:0 0 34px #ffd166}
+#qamarIntro h1{font-size:48px;margin:12px 0 4px;letter-spacing:0}
+#qamarIntro p{font-size:20px;margin:0;color:#eafffb}
+#qamarIntro button{position:absolute;bottom:28px;z-index:4;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.28);color:#fff;border-radius:999px;padding:10px 22px;font:inherit}
+#qamarIntro.done{opacity:0;pointer-events:none;transition:opacity .7s ease}
+</style></head>
 <body class="gated">
+<div id="qamarIntro" role="dialog" aria-label="افتتاحية قمرزونا">
+  <div class="light"></div>
+  <div class="intro-in"><div class="moon">☾</div><h1>قمرزونا</h1><p>باب الحرية والجمال</p></div>
+  <div class="door left"></div><div class="door right"></div>
+  <button type="button" id="qamarIntroSkip">ادخل قمرزونا</button>
+</div>
+<script>
+(function(){
+  var intro=document.getElementById("qamarIntro");
+  if(!intro)return;
+  requestAnimationFrame(function(){setTimeout(function(){intro.classList.add("open")},180)});
+  function close(){intro.classList.add("done");setTimeout(function(){intro.remove()},750)}
+  document.getElementById("qamarIntroSkip").addEventListener("click",close);
+  setTimeout(close,4200);
+})();
+</script>
+
 <div class="season-layer" id="seasonLayer" aria-hidden="true"></div>
 
 <!-- SVG icon sprite -->
