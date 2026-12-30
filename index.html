@@ -2617,6 +2617,27 @@ html[data-theme="dark"] .dex-sec-btn{background:#7B3FC4}
       <button class="btn btn-primary" type="submit" style="width:100%">أرسل الإعلان للمراجعة</button>
     </form>
   </div>
+  <div class="panel" id="myAdsPanel" style="margin-bottom:18px">
+    <h3>إعلاناتي</h3>
+    <p class="sub" id="myAdsStatus">سجّل دخولك بـ Pi عشان تشوف إعلاناتك وحالتها.</p>
+    <div id="myAdsList"></div>
+    <button class="btn" type="button" id="myAdsRefresh" style="width:100%">حدّث إعلاناتي</button>
+  </div>
+  <div class="panel" id="messagesPanel" style="margin-bottom:18px">
+    <h3>رسائلي</h3>
+    <p class="sub" id="messagesStatus">محادثاتك مع أصحاب الإعلانات والمهتمين بإعلاناتك هتظهر هنا.</p>
+    <div id="conversationsList"></div>
+    <div id="threadBox" hidden>
+      <h4 id="threadTitle"></h4>
+      <div id="threadMessages" style="display:grid;gap:8px;margin:12px 0"></div>
+      <form id="threadForm">
+        <div class="field"><label for="threadInput">رسالتك</label>
+          <textarea id="threadInput" maxlength="1000" required placeholder="اكتب رسالتك من غير رقم تليفون أو كلمات سر محفظة…"></textarea></div>
+        <button class="btn btn-primary" type="submit" style="width:100%">أرسل الرسالة</button>
+      </form>
+    </div>
+    <button class="btn" type="button" id="messagesRefresh" style="width:100%;margin-top:10px">حدّث رسائلي</button>
+  </div>
   <div class="panel" id="adminPanel" hidden style="margin-bottom:18px">
     <h3>لوحة إدارة قمرزونا</h3>
     <p class="sub" id="adminStatus">جارٍ تحميل الإعلانات اللي مستنية المراجعة…</p>
@@ -8714,7 +8735,7 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
       status.textContent="متصل بالخادم ✅ دي الإعلانات الحقيقية المعتمدة:";
       grid.innerHTML=items.map(function(a){
         var price=a.price_pi==null?"السعر عند التواصل":esc(a.price_pi)+" Pi";
-        return '<article class="ad-card"><div class="ad-body"><span class="tag">إعلان حقيقي معتمد</span><h4>'+esc(a.title)+'</h4><p>'+esc(a.description||"")+'</p><p><b>'+price+'</b>'+(a.city?' · '+esc(a.city):"")+'</p></div></article>';
+        return '<article class="ad-card"><div class="ad-body"><span class="tag">إعلان حقيقي معتمد</span><h4>'+esc(a.title)+'</h4><p>'+esc(a.description||"")+'</p><p><b>'+price+'</b>'+(a.city?' · '+esc(a.city):"")+'</p><button class="btn btn-primary" type="button" data-contact="'+esc(a.id)+'" style="width:100%;margin-top:10px">تواصل مع صاحب الإعلان</button></div></article>';
       }).join("");
     })
     .catch(function(){status.textContent="تعذر الاتصال بخادم التجربة دلوقتي. جرّب تحديث الصفحة بعد شوية."});
@@ -8797,6 +8818,95 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
   refreshBtn.addEventListener("click",load);
   document.addEventListener("qamarzuna-pi-user",function(){setTimeout(load,300)});
   load();
+})();
+</script>
+<script>
+(function(){
+  var API="https://qamarzuna-api-test.abdoabdoh87.workers.dev";
+  var myStatus=document.getElementById("myAdsStatus"),myList=document.getElementById("myAdsList"),
+      msgStatus=document.getElementById("messagesStatus"),convList=document.getElementById("conversationsList"),
+      threadBox=document.getElementById("threadBox"),threadTitle=document.getElementById("threadTitle"),
+      threadMessages=document.getElementById("threadMessages"),threadForm=document.getElementById("threadForm"),
+      threadInput=document.getElementById("threadInput"),currentConv=null;
+  if(!myList)return;
+  function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function token(){return window.QamarzunaPi&&window.QamarzunaPi.apiToken?window.QamarzunaPi.apiToken():null}
+  function api(path,opts){
+    opts=opts||{};opts.headers=Object.assign({"Authorization":"Bearer "+token()},opts.headers||{});
+    return fetch(API+path,opts).then(function(r){return r.json().catch(function(){return{}}).then(function(d){
+      if(!r.ok)throw new Error((d.error&&d.error.message)||("HTTP "+r.status));return d})});
+  }
+  var statusAr={pending:"مستني المراجعة",approved:"معتمد وظاهر",rejected:"مرفوض",sold:"اتباع",archived:"مخفي"};
+  function loadMine(){
+    if(!token()){myStatus.textContent="سجّل دخولك بـ Pi من داخل Pi Browser عشان تشوف إعلاناتك.";return}
+    myStatus.textContent="جارٍ تحميل إعلاناتك…";
+    api("/api/me/listings").then(function(d){
+      var items=d.listings||[];
+      if(!items.length){myList.innerHTML="";myStatus.textContent="لسه ما نشرت إعلانات.";return}
+      myStatus.textContent="عندك "+items.length+" إعلان:";
+      myList.innerHTML=items.map(function(x){
+        return '<article class="prod" style="margin:12px 0;padding:14px"><h4>'+esc(x.title)+'</h4><p>'+esc(x.description)+'</p>'+
+        '<p class="sub">الحالة: '+esc(statusAr[x.status]||x.status)+(x.city?' · '+esc(x.city):"")+'</p>'+
+        (x.status!=="archived"?'<button class="btn" type="button" data-archive="'+esc(x.id)+'" style="width:100%">إخفاء الإعلان</button>':"")+'</article>';
+      }).join("");
+    }).catch(function(e){myStatus.textContent="ما قدرناش نحمّل إعلاناتك: "+e.message});
+  }
+  myList.addEventListener("click",function(e){
+    var b=e.target.closest("[data-archive]");if(!b)return;
+    if(!confirm("تخفي الإعلان ده من قمرزونا؟"))return;
+    b.disabled=true;
+    api("/api/listings/"+encodeURIComponent(b.getAttribute("data-archive")),{method:"DELETE"})
+      .then(loadMine).catch(function(err){b.disabled=false;myStatus.textContent="ما قدرناش نخفي الإعلان: "+err.message});
+  });
+  function loadConvs(){
+    if(!token()){msgStatus.textContent="سجّل دخولك بـ Pi عشان تشوف رسائلك.";return}
+    api("/api/conversations").then(function(d){
+      var items=d.conversations||[];
+      if(!items.length){convList.innerHTML="";msgStatus.textContent="لسه مفيش محادثات. اضغط تواصل مع صاحب أي إعلان عشان تبدأ.";return}
+      msgStatus.textContent="عندك "+items.length+" محادثة:";
+      convList.innerHTML=items.map(function(c){
+        return '<button class="btn" type="button" data-conv="'+esc(c.id)+'" data-title="'+esc(c.listing_title)+" — "+esc(c.other_username)+'" style="width:100%;margin:6px 0;text-align:right">'+
+        esc(c.listing_title)+' · '+esc(c.other_username)+'</button>';
+      }).join("");
+    }).catch(function(e){msgStatus.textContent="ما قدرناش نحمّل رسائلك: "+e.message});
+  }
+  function openThread(id,title){
+    currentConv=id;threadBox.hidden=false;threadTitle.textContent=title;
+    threadMessages.innerHTML="<p class='sub'>جارٍ تحميل الرسائل…</p>";
+    api("/api/conversations/"+encodeURIComponent(id)+"/messages").then(function(d){
+      var items=d.messages||[];
+      threadMessages.innerHTML=items.length?items.map(function(m){
+        return '<div style="padding:10px 12px;border-radius:14px;max-width:88%;'+(m.mine?"justify-self:start;background:var(--teal);color:#fff":"justify-self:end;background:var(--surface2)")+'">'+esc(m.body)+'</div>';
+      }).join(""):"<p class='sub'>لسه مفيش رسائل.</p>";
+    }).catch(function(e){threadMessages.innerHTML="<p class='sub'>ما قدرناش نحمّل الرسائل: "+esc(e.message)+"</p>"});
+  }
+  convList.addEventListener("click",function(e){
+    var b=e.target.closest("[data-conv]");if(!b)return;
+    openThread(b.getAttribute("data-conv"),b.getAttribute("data-title"));
+  });
+  threadForm.addEventListener("submit",function(e){
+    e.preventDefault();if(!currentConv)return;
+    var text=threadInput.value.trim();if(!text)return;
+    api("/api/conversations/"+encodeURIComponent(currentConv)+"/messages",{
+      method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text})
+    }).then(function(){threadInput.value="";openThread(currentConv,threadTitle.textContent);loadConvs()})
+      .catch(function(err){msgStatus.textContent="ما قدرناش نبعت الرسالة: "+err.message});
+  });
+  document.addEventListener("click",function(e){
+    var b=e.target.closest("[data-contact]");if(!b)return;
+    if(!token()){alert("سجّل دخولك بـ Pi من داخل Pi Browser الأول.");return}
+    var text=prompt("اكتب رسالتك لصاحب الإعلان:");
+    if(!text||!text.trim())return;
+    b.disabled=true;
+    api("/api/listings/"+encodeURIComponent(b.getAttribute("data-contact"))+"/contact",{
+      method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text.trim()})
+    }).then(function(){b.disabled=false;alert("وصلت رسالتك لصاحب الإعلان ✅ هتلاقي المحادثة في رسائلي.");loadConvs()})
+      .catch(function(err){b.disabled=false;alert("ما قدرناش نبعت الرسالة: "+err.message)});
+  });
+  document.getElementById("myAdsRefresh").addEventListener("click",loadMine);
+  document.getElementById("messagesRefresh").addEventListener("click",loadConvs);
+  document.addEventListener("qamarzuna-pi-user",function(){setTimeout(function(){loadMine();loadConvs()},400)});
+  loadMine();loadConvs();
 })();
 </script>
 </body>
