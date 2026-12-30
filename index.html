@@ -7,7 +7,7 @@
 <script>/* الوضع الليلي/النهاري: يبدأ من إعداد الجهاز، والزر اللي فوق يبدّله فوراً */
 document.documentElement.setAttribute("data-theme",
   (window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light");</script>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://sdk.minepi.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.minepi.com https://socialchain.app; media-src 'self' https:; connect-src 'self' https://socialchain.app https://*.minepi.com https://*.pinet.com https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com; frame-src 'self' https://socialchain.app https://*.minepi.com https://*.pinet.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://sdk.minepi.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.minepi.com https://socialchain.app; media-src 'self' https:; connect-src 'self' https://socialchain.app https://*.minepi.com https://*.pinet.com https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com https://qamarzuna-api-test.abdoabdoh87.workers.dev; frame-src 'self' https://socialchain.app https://*.minepi.com https://*.pinet.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <script>
 /* Pi Network sign-in (App Studio integration). This runs immediately in
@@ -2577,6 +2577,11 @@ html[data-theme="dark"] .dex-sec-btn{background:#7B3FC4}
 <section class="view" id="view-market">
   <div class="view-head"><h2>السوق</h2>
     <p>متاجر وبيع وشراء بين الناس. المنتجات اللي تحت دي <b>أمثلة تجريبية للعرض</b> عشان تجرّب التصفح والسلة.</p></div>
+  <div class="panel" id="realListingsPanel" style="margin-bottom:18px">
+    <h3>إعلانات حقيقية من خادم قمرزونا</h3>
+    <p class="sub" id="realListingsStatus">جارٍ الاتصال بخادم التجربة…</p>
+    <div class="ad-grid" id="realListingsGrid"></div>
+  </div>
   <div class="search"><svg><use href="#i-search"/></svg>
     <input type="search" id="prodSearch" placeholder="دوّر على منتج أو متجر…" aria-label="البحث في السوق"></div>
   <div class="chips" id="prodChips"></div>
@@ -8651,6 +8656,27 @@ $("#txList").addEventListener("click",function(e){
 
 /* ---------- init ---------- */
 renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderAi();renderAiFeed();renderTransactions();
+})();
+</script>
+<script>
+(function(){
+  var API="https://qamarzuna-api-test.abdoabdoh87.workers.dev";
+  var status=document.getElementById("realListingsStatus");
+  var grid=document.getElementById("realListingsGrid");
+  if(!status||!grid)return;
+  function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  fetch(API+"/api/listings?limit=20",{headers:{"Accept":"application/json"}})
+    .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
+    .then(function(data){
+      var items=Array.isArray(data.listings)?data.listings:[];
+      if(!items.length){status.textContent="متصل بالخادم ✅ لسه مفيش إعلانات حقيقية معتمدة. المنتجات اللي تحت أمثلة تجريبية.";return}
+      status.textContent="متصل بالخادم ✅ دي الإعلانات الحقيقية المعتمدة:";
+      grid.innerHTML=items.map(function(a){
+        var price=a.price_pi==null?"السعر عند التواصل":esc(a.price_pi)+" Pi";
+        return '<article class="ad-card"><div class="ad-body"><span class="tag">إعلان حقيقي معتمد</span><h4>'+esc(a.title)+'</h4><p>'+esc(a.description||"")+'</p><p><b>'+price+'</b>'+(a.city?' · '+esc(a.city):"")+'</p></div></article>';
+      }).join("");
+    })
+    .catch(function(){status.textContent="تعذر الاتصال بخادم التجربة دلوقتي. جرّب تحديث الصفحة بعد شوية."});
 })();
 </script>
 </body>
