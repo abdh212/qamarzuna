@@ -9279,5 +9279,19 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
   });
 })();
 </script>
+<script>
+(function(){
+  ["view-services","view-pimall"].forEach(function(id){
+    var root=document.getElementById(id);if(!root)return;
+    root.querySelectorAll(".panel,section").forEach(function(el){
+      if(el.id==="serviceControls"||el.id==="serviceAdPanel"||el.id==="serviceListingsPanel"||
+         el.id==="realListingsPanel"||el.id==="realAdPanel"||el.id==="myAdsPanel"||
+         el.id==="messagesPanel"||el.id==="adminPanel"||el.id==="mall2")return;
+      if(el.textContent.indexOf("تجريبي")>=0)el.style.display="none";
+    });
+  });
+  document.querySelectorAll("[data-mall-bottom='cart'],[data-mall-tool='cart']").forEach(function(b){b.style.display="none"});
+})();
+</script>
 </body>
 </html>
