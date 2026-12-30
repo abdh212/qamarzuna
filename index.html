@@ -3977,8 +3977,7 @@ html[data-theme="dark"] .dex-sec-btn{background:#7B3FC4}
 <!-- ================= SEARCH ================= -->
 <section class="view" id="view-search">
   <div class="view-head"><h2>بحث في قمرزونا</h2>
-    <p>دوّر في كل حاجة مرة واحدة: منتجات السوق ومول Pi، عملات باي Dex، إعلانات الخدمات، صنّاع المحتوى،
-       الأماكن، الغرف، والألعاب. النتائج بتظهر على طول وانت بتكتب.</p></div>
+    <p>دوّر في مول Pi والخدمات والألعاب. النتائج بتظهر على طول وانت بتكتب.</p></div>
 
   <div class="search" style="max-width:none"><svg><use href="#i-search"/></svg>
     <input type="search" id="globalSearch" placeholder="بتدوّر على إيه؟ مثال: صيدلية، غسالة، دومينو…"
@@ -6869,8 +6868,8 @@ window.dexAssets=[
 function searchIndex(){
   var idx=[];
   products.forEach(function(p){
-    idx.push({sec:"market",secT:"السوق",title:p.name,desc:p.shop+" · "+p.cat,
-      city:"",price:p.price,priceT:ar(p.price)+" جنيه",icon:p.icon,color:"c-teal",go:"market"});
+    idx.push({sec:"pimall",secT:"مول Pi",title:p.name,desc:p.shop+" · "+p.cat,
+      city:"",price:p.price,priceT:ar(p.price)+" جنيه",icon:p.icon,color:"c-teal",go:"pimall"});
   });
   mallProducts.forEach(function(p){
     idx.push({sec:"pimall",secT:"مول Pi",title:p.name,desc:p.store+" · "+p.cat+" · سعر Pi تجريبي",
@@ -6879,21 +6878,6 @@ function searchIndex(){
   mallStores.forEach(function(s){
     idx.push({sec:"pimall",secT:"مول Pi",title:s.name,desc:s.d,city:"",price:null,
       priceT:"متجر في مول Pi",icon:s.icon,color:"c-pi",go:"pimall"});
-  });
-  dexAssets.forEach(function(a){
-    idx.push({sec:"pidex",secT:"باي Dex",title:a.name+" "+a.sym,
-      desc:(a.kind==="crypto"?"عملة كريبتو":"عملة دولة")+" · سعر تجريبي للعرض في باي Dex · "+
-        (a.chg>=0?"صعود ":"هبوط ")+Math.abs(a.chg)+"%",
-      city:"",price:null,priceT:a.pair,icon:"i-chart",color:"c-dex",go:"pidex"});
-  });
-  [["باي Dex — إشارات ذكية للصفقات","تحليل تجريبي تعليمي للصفقات الصاعدة والهابطة ووقت الدخول والبيع والشراء وقوة الإشارة والمخاطرة، مع تنبيهات داخل التطبيق — ليس ضمان ربح ولا نصيحة مالية.","i-sparkle"],
-   ["باي Dex — سجل المعاملات","سجل شراء وبيع وإيداع وسحب وتحويل وP2P بالفلاتر والحالة والتاريخ والمبلغ والرسوم ورقم العملية التجريبي.","i-receipt"],
-   ["باي Dex — بيع وشراء ومحفظة داخلية","خانة تداول تجريبية برسم شموع ودفتر أوامر ومحفظة داخلية برصيد تجريبي.","i-swap"],
-   ["باي Dex — عروض P2P","عروض بيع وشراء USDT بين الناس بطرق دفع محلية، بأرقام تجريبية.","i-users"],
-   ["الحماية والتوثيق KYC و2FA","تسجيل دخول Pi وتوثيق هوية وتحقق بخطوتين وبصمة ووجه وحماية محفظة وتنبيهات أمان، خطوات تجريبية.","i-shield"]
-  ].forEach(function(x){
-    idx.push({sec:"pidex",secT:"باي Dex",title:x[0],desc:x[1],city:"",price:null,
-      priceT:"تجريبي للعرض",icon:x[2],color:"c-dex",go:"pidex"});
   });
   ads.forEach(function(a){
     var cat=svcCat(a.cat);
@@ -6907,29 +6891,6 @@ function searchIndex(){
       desc:"كهرباء وسباكة وتكييف ونجارة ودهانات ومحارة وسيراميك وبناء في "+g+"، تواصل واطلب عمل وابعت المشكلة والمطلوب للصيانة.",
       city:g,price:null,priceT:"أمثلة تجريبية",icon:"i-services",color:"c-green",go:"services"});
   });
-  creators.forEach(function(c){
-    idx.push({sec:"creators",secT:"صنّاع المحتوى",title:c.name,
-      desc:c.bio+" · "+c.platform+" · "+c.cat,city:"",price:null,priceT:c.followers,
-      icon:"i-creator",color:"c-coral",go:"creators"});
-  });
-  placeCats.forEach(function(c){
-    idx.push({sec:"places",secT:"أماكن وخرائط",title:c.t+" قريبة منك",
-      desc:"دوّر على "+c.t+" حقيقية وافتحها في خرائط Google.",city:"",price:null,
-      priceT:"بحث في خرائط Google",icon:c.i,color:c.c,go:"places"});
-    c.ex.forEach(function(ex){
-      idx.push({sec:"places",secT:"أماكن وخرائط",title:ex[0],desc:ex[1]+" · "+c.t,
-        city:"",price:null,priceT:"مثال تجريبي",icon:c.i,color:c.c,go:"places"});
-    });
-  });
-  Object.keys(socialRooms).forEach(function(k){
-    var r=socialRooms[k];
-    idx.push({sec:"rooms",secT:"الغرف والدردشة",title:r.title,desc:r.sub,city:"",
-      price:null,priceT:"غرفة صوتية وأغاني ومسابقات",icon:r.icon,color:"c-deep",go:"chat"});
-  });
-  rooms.forEach(function(r){
-    idx.push({sec:"rooms",secT:"الغرف والدردشة",title:r.name,desc:"دردشة كتابية · "+r.sub,
-      city:"",price:null,priceT:"غرفة دردشة",icon:"i-chat",color:"c-deep",go:"chat"});
-  });
   [["دومينو","اللعبة الكلاسيكية مع الأصدقاء: طاولات ثنائية ورباعية ومقاعد ومتفرجون وشات جلسة.","i-domino"],
    ["لودو","سباق النرد والقطع حوالين اللوحة مع الأصدقاء وغرف خاصة بكود.","i-ludo"],
    ["جاكارو","لعبة الورق والقطع المشهورة، فريقين ومقاعد ومتفرجون وشات جلسة.","i-jackaro"]
@@ -6939,14 +6900,12 @@ function searchIndex(){
   });
   return idx;
 }
-var searchSecs=[["all","الكل"],["market","السوق"],["pimall","مول Pi"],["pidex","باي Dex"],["services","الخدمات"],
-  ["creators","صنّاع المحتوى"],["places","أماكن وخرائط"],["rooms","الغرف والدردشة"],["games","الألعاب"]];
+var searchSecs=[["all","الكل"],["pimall","مول Pi"],["services","الخدمات"],["games","الألعاب"]];
 var curSearchSec="all";
 $("#searchSections").innerHTML=searchSecs.map(function(s){
   return '<button class="chip'+(s[0]==="all"?" on":"")+'" data-search-sec="'+s[0]+'">'+s[1]+"</button>";
 }).join("");
-$("#searchSuggest").innerHTML=["باي Dex","بيتكوين","توثيق KYC","فني صيانة","صيدلية","توصيل مطار","غسالة مستعملة","دومينو","عيادة أسنان",
-  "سيارة مستعملة","غرفة الأغاني","مطبخ","مطاعم","شقة للبيع"].map(function(q){
+$("#searchSuggest").innerHTML=["زيت زيتون","تمر","عسل","فني صيانة","صيدلية","توصيل مطار","دومينو","لودو","جاكارو","كهربائي","نجار","مليس"].map(function(q){
   return '<button class="chip" data-suggest="'+q+'">'+q+"</button>"}).join("");
 (function(){
   var cities={};
