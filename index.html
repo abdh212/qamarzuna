@@ -2335,6 +2335,13 @@ html[data-theme="dark"] .dex-sec-btn{background:#7B3FC4}
 .mall2-tools button{border:0;border-radius:16px;background:#fff;padding:16px;font:inherit;font-weight:800;color:#0b2d6b}
 .mall2-lang{margin:0 14px 14px;background:#fff;border-radius:18px;padding:14px}
 .mall2-lang select{width:100%;padding:12px;border-radius:12px;border:1px solid #cbd5e1;font:inherit}
+</style><style>
+.notify-btn{position:relative;border:0;border-radius:999px;background:#fff;color:#0b2d6b;padding:10px 14px;font:inherit;font-weight:800;cursor:pointer}
+.notify-badge{position:absolute;top:-6px;inset-inline-end:-6px;background:#ef4444;color:#fff;border-radius:999px;min-width:20px;height:20px;display:grid;place-items:center;font-size:12px}
+.notify-panel{display:none;background:#fff;color:#10233f;border-radius:20px;padding:16px;margin:14px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.notify-panel.open{display:block}
+.notify-item{padding:12px 0;border-bottom:1px solid #e2e8f0}
+.notify-item:last-child{border-bottom:0}
 </style></head>
 <body class="gated">
 <div id="qamarIntro" role="dialog" aria-label="افتتاحية قمرزونا">
@@ -2737,7 +2744,7 @@ html[data-theme="dark"] .dex-sec-btn{background:#7B3FC4}
        الإعلانات المعروضة دلوقتي <b>أمثلة تجريبية للعرض</b>.
        وفي أول القسم <b>أهم أرقام الطوارئ في مصر</b> بأزرار اتصال مباشرة.</p></div>
 
-  <div class="panel" id="serviceControls" style="margin-bottom:18px">
+<div style="margin-bottom:14px"><button class="notify-btn" type="button" data-notify="services">🔔 إشعارات الخدمات<span class="notify-badge" data-notify-badge>0</span></button></div>  <div class="panel" id="serviceControls" style="margin-bottom:18px">
     <h3>تحكم إعلانات الخدمات</h3>
     <p class="sub">انشر خدمتك، تابع إعلاناتك، رد على الرسائل، واقبل أو ارفض الإعلانات من الإدارة.</p>
     <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">
@@ -3392,7 +3399,7 @@ html[data-theme="dark"] .dex-sec-btn{background:#7B3FC4}
   <div class="mall2-head">
     <div class="mall2-top"><div class="mall2-logo">π</div>
       <div><h2 data-i18n="title">مول Pi</h2><small data-i18n="subtitle">قمرزونا · تسوق وخدمات</small></div>
-      <div style="margin-inline-start:auto" data-i18n="city">📍 سكاكا</div></div>
+      <div style="margin-inline-start:auto" data-i18n="city">📍 سكاكا</div><button class="notify-btn" type="button" data-notify="mall">🔔 الإشعارات<span class="notify-badge" data-notify-badge>0</span></button></div>
     <input class="mall2-search" id="mallSearch2" type="search" placeholder="🔍 ابحث عن منتجات، فئات، خدمات..." style="width:100%;border:0;font:inherit">
   </div>
   <div class="mall2-price"><div><small>π / USD</small><br><b>1.3621</b></div><div data-i18n="demoPrice">سعر تجريبي للعرض</div></div>
@@ -4010,6 +4017,11 @@ html[data-theme="dark"] .dex-sec-btn{background:#7B3FC4}
   <p><b class="latin">Qamarzuna</b> | قمرزونا — نموذج أولي للتجربة والعرض، مش تطبيقاً منشوراً بعد.<br>
   Shop. Play. Connect. — تسوّق، العب، وتواصل.</p>
 </footer>
+<div class="notify-panel" id="notifyPanel">
+  <h3 style="margin-top:0">🔔 الإشعارات</h3>
+  <div id="notifyList">جاري تحميل الإشعارات...</div>
+  <button class="btn" type="button" id="notifyRead" style="margin-top:12px">تعليم الكل كمقروء</button>
+</div>
 </main>
 
 <!-- Bottom navigation -->
@@ -9178,6 +9190,39 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
   if(ns)ns.addEventListener("click",function(){go("mallSearch2");if(search)search.focus()});
   var nc=document.getElementById("mallNavCats");
   if(nc)nc.addEventListener("click",function(){go("mallCats2")});
+})();
+</script>
+<script>
+(function(){
+  var panel=document.getElementById("notifyPanel");
+  var list=document.getElementById("notifyList");
+  var badges=document.querySelectorAll("[data-notify-badge]");
+  var items=[];
+  function setBadges(n){badges.forEach(function(b){b.textContent=n;b.style.display=n?"grid":"none"})}
+  function render(){
+    if(!items.length){list.innerHTML="مفيش إشعارات جديدة دلوقتي.";setBadges(0);return}
+    list.innerHTML=items.map(function(x){
+      return '<div class="notify-item"><b>'+x.title+'</b><br><small>'+x.body+'</small></div>'}).join("");
+    var read=localStorage.getItem("qamarNotifyRead")||"";
+    setBadges(items.filter(function(x){return read.indexOf(x.id)<0}).length);
+  }
+  fetch("https://qamarzuna-api-test.abdoabdoh87.workers.dev/api/listings?limit=10")
+    .then(function(r){return r.json()})
+    .then(function(d){
+      items=(d.listings||[]).map(function(x){
+        return {id:x.id,title:(x.category==="services"?"خدمة جديدة: ":"إعلان جديد: ")+x.title,
+          body:(x.city||"")+" · اضغط الإعلانات الحقيقية أو الخدمات للتفاصيل"}});
+      render();
+    }).catch(function(){items=[];render()});
+  document.querySelectorAll("[data-notify]").forEach(function(b){
+    b.addEventListener("click",function(){
+      panel.classList.toggle("open");
+      if(panel.classList.contains("open"))panel.scrollIntoView({behavior:"smooth"});
+    })});
+  document.getElementById("notifyRead").addEventListener("click",function(){
+    localStorage.setItem("qamarNotifyRead",items.map(function(x){return x.id}).join(","));
+    setBadges(0);
+  });
 })();
 </script>
 </body>
