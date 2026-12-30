@@ -2585,6 +2585,18 @@ html[data-theme="dark"] .dex-sec-btn{background:#7B3FC4}
 <section class="view" id="view-market">
   <div class="view-head"><h2>السوق</h2>
     <p>متاجر وبيع وشراء بين الناس. المنتجات اللي تحت دي <b>أمثلة تجريبية للعرض</b> عشان تجرّب التصفح والسلة.</p></div>
+  <div class="panel" id="marketTabs" style="margin-bottom:18px;position:sticky;top:8px;z-index:20">
+    <h3>السوق الحقيقي</h3>
+    <p class="sub">اختر قسم واحد، وكل قسم هيظهر لوحده من غير زحمة.</p>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">
+      <button class="btn btn-primary" type="button" data-market-tab="real">الإعلانات الحقيقية</button>
+      <button class="btn" type="button" data-market-tab="publish">انشر إعلاناً</button>
+      <button class="btn" type="button" data-market-tab="mine">إعلاناتي</button>
+      <button class="btn" type="button" data-market-tab="messages">رسائلي</button>
+      <button class="btn" type="button" data-market-tab="admin">الإدارة</button>
+      <button class="btn" type="button" data-market-tab="demo">أمثلة تجريبية</button>
+    </div>
+  </div>
   <div class="panel" id="realListingsPanel" style="margin-bottom:18px">
     <h3>إعلانات حقيقية من خادم قمرزونا</h3>
     <p class="sub" id="realListingsStatus">جارٍ الاتصال بخادم التجربة…</p>
@@ -8907,6 +8919,39 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
   document.getElementById("messagesRefresh").addEventListener("click",loadConvs);
   document.addEventListener("qamarzuna-pi-user",function(){setTimeout(function(){loadMine();loadConvs()},400)});
   loadMine();loadConvs();
+})();
+</script>
+<script>
+(function(){
+  var bar=document.getElementById("marketTabs");
+  if(!bar)return;
+  var market=document.getElementById("view-market");
+  var demo=[].slice.call(market.querySelectorAll(":scope > .search, :scope > .chips, :scope > .prod-grid, :scope > .empty, :scope > .note"));
+  var groups={
+    real:[document.getElementById("realListingsPanel")],
+    publish:[document.getElementById("realAdPanel")],
+    mine:[document.getElementById("myAdsPanel")],
+    messages:[document.getElementById("messagesPanel")],
+    admin:[document.getElementById("adminPanel")],
+    demo:demo
+  };
+  function show(name){
+    Object.keys(groups).forEach(function(k){
+      groups[k].forEach(function(el){if(el)el.style.display=(k===name?"":"none")});
+    });
+    bar.querySelectorAll("[data-market-tab]").forEach(function(b){
+      b.classList.toggle("btn-primary",b.getAttribute("data-market-tab")===name);
+    });
+    if(name==="mine"){var r=document.getElementById("myAdsRefresh");if(r)r.click()}
+    if(name==="messages"){var m=document.getElementById("messagesRefresh");if(m)m.click()}
+    if(name==="admin"){var a=document.getElementById("adminRefresh");if(a)a.click()}
+  }
+  bar.addEventListener("click",function(e){
+    var b=e.target.closest("[data-market-tab]");if(!b)return;
+    show(b.getAttribute("data-market-tab"));
+    bar.scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  show("real");
 })();
 </script>
 </body>
