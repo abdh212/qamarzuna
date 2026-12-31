@@ -8907,5 +8907,17 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
   new MutationObserver(enhance).observe(document.body,{childList:true,subtree:true});enhance();
 })();
 </script>
+<script>
+(function(){
+  function clean(){
+    document.querySelectorAll(".react-row").forEach(function(row){
+      row.querySelectorAll("button").forEach(function(b){
+        if(b.textContent.indexOf("قلب")>=0)b.remove();
+      });
+    });
+  }
+  new MutationObserver(clean).observe(document.body,{childList:true,subtree:true});clean();
+})();
+</script>
 </body>
 </html>
