@@ -8985,7 +8985,7 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
       card.style.display=!q||card.textContent.indexOf(q)>=0?"":"none";
     });
     var panel=document.getElementById("realListingsPanel");
-    if(q&&panel){panel.style.display="";setTimeout(function(){panel.scrollIntoView()},400)}
+    if(q&&panel){var tab=document.querySelector('[data-mall-tab="real"]');if(tab)tab.click();panel.style.display="block";setTimeout(function(){panel.scrollIntoView()},500)}
   });
 })();
 </script>
