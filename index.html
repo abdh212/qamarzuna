@@ -8795,7 +8795,7 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
       setTimeout(function(){
         var active=document.querySelector(".view.active");
         sessionStorage.setItem("qamarRefreshView",active?active.id.replace("view-",""):"home");
-        location.reload();
+        location.href=location.pathname+"?refresh="+Date.now();
       },350);
     }else indicator.style.top="-50px";
   },{passive:true});
