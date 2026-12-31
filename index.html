@@ -2347,6 +2347,12 @@ html[data-theme="dark"] .dex-sec-btn{background:#7B3FC4}
 .mall2-price,.mall2-promo,#mallProducts{display:none!important}
 .mall2-sec:has(#mallProducts){display:none!important}
 #gate .gate-tabs,#gate form,#gate .gate-guest,#gate .gate-err{display:none!important}
+</style><style>
+.react-row{display:flex;gap:10px;margin-top:12px}
+.react-btn{border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:800;cursor:pointer;background:#e2e8f0;color:#10233f}
+.react-btn.on{background:#ffe4e6;color:#be123c}
+@keyframes reactPop{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(-8deg)}100%{transform:scale(1)}}
+.react-pop{animation:reactPop .45s ease}
 </style></head>
 <body class="gated">
 <div id="qamarIntro" role="dialog" aria-label="افتتاحية قمرزونا">
@@ -8607,6 +8613,35 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
     });
   });
   document.querySelectorAll("[data-mall-bottom='cart'],[data-mall-tool='cart']").forEach(function(b){b.style.display="none"});
+})();
+</script>
+<script>
+(function(){
+  function addReactions(){
+    document.querySelectorAll("#realListingsGrid .ad-card,#serviceListingsGrid .ad-card").forEach(function(card,i){
+      if(card.querySelector(".react-row"))return;
+      var key="qamarReact-"+(card.textContent.slice(0,40));
+      var row=document.createElement("div");row.className="react-row";
+      [["❤️","قلب"],["👍","لايك"],["💬","رد"]].forEach(function(x){
+        var b=document.createElement("button");b.type="button";b.className="react-btn";
+        b.textContent=x[0]+" "+x[1];
+        if(localStorage.getItem(key+x[1]))b.classList.add("on");
+        b.addEventListener("click",function(){
+          if(x[1]==="رد"){
+            var contact=card.querySelector("button");
+            if(contact)contact.click();return;
+          }
+          b.classList.toggle("on");b.classList.remove("react-pop");void b.offsetWidth;b.classList.add("react-pop");
+          if(b.classList.contains("on"))localStorage.setItem(key+x[1],"1");
+          else localStorage.removeItem(key+x[1]);
+        });
+        row.appendChild(b);
+      });
+      card.appendChild(row);
+    });
+  }
+  new MutationObserver(addReactions).observe(document.body,{childList:true,subtree:true});
+  addReactions();
 })();
 </script>
 </body>
