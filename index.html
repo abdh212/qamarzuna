@@ -8797,5 +8797,50 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
   },{passive:true});
 })();
 </script>
+<script>
+(function(){
+  var API="https://qamarzuna-api-test.abdoabdoh87.workers.dev";
+  function token(){return window.QamarzunaPi&&window.QamarzunaPi.apiToken?window.QamarzunaPi.apiToken():null}
+  function compress(file){
+    return new Promise(function(resolve,reject){
+      var img=new Image(),url=URL.createObjectURL(file);
+      img.onload=function(){
+        var scale=Math.min(1,900/img.width),c=document.createElement("canvas");
+        c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+        c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+        URL.revokeObjectURL(url);resolve(c.toDataURL("image/jpeg",0.72));
+      };img.onerror=reject;img.src=url;
+    });
+  }
+  function addButtons(){
+    document.querySelectorAll("#myAdsPanel [data-archive]").forEach(function(hideBtn){
+      var card=hideBtn.closest("article")||hideBtn.parentElement;
+      if(!card||card.querySelector(".add-photo-btn"))return;
+      var btn=document.createElement("button");
+      btn.type="button";btn.className="btn add-photo-btn";btn.textContent="📷 إضافة صورة للإعلان";
+      btn.style.cssText="width:100%;margin-top:10px";
+      btn.addEventListener("click",function(){
+        var input=document.createElement("input");input.type="file";input.accept="image/jpeg,image/png,image/webp";
+        input.addEventListener("change",function(){
+          if(!input.files[0])return;
+          btn.textContent="جاري رفع الصورة...";
+          compress(input.files[0]).then(function(dataUrl){
+            return fetch(API+"/api/listings/"+hideBtn.getAttribute("data-archive")+"/images",{
+              method:"POST",
+              headers:{"Content-Type":"application/json","Authorization":"Bearer "+token()},
+              body:JSON.stringify({data_url:dataUrl})
+            });
+          }).then(function(r){
+            btn.textContent=r.ok?"وصلت الصورة ✅ حدّث الصفحة":"ما قدرناش نرفع الصورة، جرّب تاني";
+          }).catch(function(){btn.textContent="ما قدرناش نرفع الصورة، جرّب تاني"});
+        });
+        input.click();
+      });
+      card.appendChild(btn);
+    });
+  }
+  new MutationObserver(addButtons).observe(document.body,{childList:true,subtree:true});addButtons();
+})();
+</script>
 </body>
 </html>
