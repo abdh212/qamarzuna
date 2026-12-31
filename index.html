@@ -8837,7 +8837,7 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
               body:JSON.stringify({data_url:dataUrl})
             });
           }).then(function(r){
-            btn.textContent=r.ok?"وصلت الصورة ✅ حدّث الصفحة":"ما قدرناش نرفع الصورة، جرّب تاني";
+            r.json().catch(function(){return{}}).then(function(d){btn.textContent=r.ok?"وصلت الصورة ✅ حدّث الصفحة":("خطأ: "+((d.error&&d.error.message)||r.status))});
           }).catch(function(){btn.textContent="ما قدرناش نرفع الصورة، جرّب تاني"});
         });
         input.click();
