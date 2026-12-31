@@ -51,12 +51,20 @@ function waitForSdk(){
 function ensureReady(){
   if(!initPromise){
     initPromise=waitForSdk()
-      .then(function(Pi){return Pi.init({version:"2.0"})})
+      .then(function(Pi){var test=/qamarzuna-test-app|qamarzuna5009/.test(location.hostname);return Pi.init({version:"2.0",sandbox:test})})
       .catch(function(e){initPromise=null;throw e});
   }
   return initPromise;
 }
 function exchangeAccessToken(accessToken){
+  if(/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)){
+    return fetch("https://qamarzuna-api-test.abdoabdoh87.workers.dev/api/auth/pi",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({accessToken:accessToken})
+    }).then(function(r){if(!r.ok)throw new Error("QAMARZUNA_API_AUTH_FAILED_"+r.status);return r.json()})
+    .then(function(api){apiToken=api.token;apiUser=api.user;sessionToken=api.token;
+      verifiedUser={uid:api.user.id,username:api.user.pi_username};return verifiedUser});
+  }
   return fetch(LOGIN_URL,{
     method:"POST",
     headers:{"Content-Type":"application/json"},
@@ -83,7 +91,7 @@ function signIn(){
   if(authPromise)return authPromise;
   lastError=null;
   authPromise=ensureReady().then(function(){
-    return window.Pi.authenticate(["username"],onIncompletePaymentFound);
+    return window.Pi.authenticate(["username","payments"],onIncompletePaymentFound);
   }).then(function(authResult){
     var accessToken=authResult&&authResult.accessToken;
     if(!accessToken)throw new Error("PI_ACCESS_TOKEN_MISSING");
@@ -2358,7 +2366,20 @@ html[data-theme="dark"] .dex-sec-btn{background:#7B3FC4}
 .mall2 [data-mall-tab="cart"],.mall2-bottom [data-mall-tab="cart"]{display:none!important}
 #view-services .view-head p{font-size:0!important}
 #view-services .view-head p::after{content:"خدمات حقيقية من مقدمين مسجلين في قمرزونا.";font-size:16px}
-</style></head>
+</style><script>
+document.addEventListener("click",function(e){
+ var b=e.target.closest&&e.target.closest("#accountBtn");
+ if(!b)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ var old=document.getElementById("accountPopup");if(old)old.remove();
+ var u=window.QamarzunaPi&&window.QamarzunaPi.apiUser?window.QamarzunaPi.apiUser():null;
+ var d=document.createElement("div");d.id="accountPopup";
+ d.style.cssText="position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:20px";
+ d.innerHTML='<div style="background:#fff;color:#10233f;border-radius:22px;padding:24px;max-width:420px;width:100%;text-align:center"><h3>👤 حسابي</h3><p>'+(u?("مسجل دخولك بـPi باسم "+u.pi_username+" ✅"):"مش مسجل دخولك بـPi دلوقتي.")+'</p><button onclick="document.getElementById(\'accountPopup\').remove()" style="width:100%;padding:14px;border:0;border-radius:14px;background:#5B2D8E;color:#fff;font-weight:800">إغلاق</button></div>';
+ document.body.appendChild(d);
+},true);
+</script>
+</head>
 <body class="gated">
 <div id="qamarIntro" role="dialog" aria-label="افتتاحية قمرزونا">
   <div class="light"></div>
@@ -2499,9 +2520,6 @@ html[data-theme="dark"] .dex-sec-btn{background:#7B3FC4}
     </button>
     <button class="icon-btn" id="searchBtn" aria-label="بحث في قمرزونا">
       <svg><use href="#i-search"/></svg>
-    </button>
-    <button class="icon-btn" id="accountBtn" aria-label="حسابي والاشتراك">
-      <svg><use href="#i-users"/></svg>
     </button>
     <button class="icon-btn" id="cartBtn" aria-label="سلة التسوق">
       <svg><use href="#i-cart"/></svg>
@@ -8255,11 +8273,22 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
       myList.innerHTML=items.map(function(x){
         return '<article class="prod" style="margin:12px 0;padding:14px"><h4>'+esc(x.title)+'</h4><p>'+esc(x.description)+'</p>'+
         '<p class="sub">الحالة: '+esc(statusAr[x.status]||x.status)+(x.city?' · '+esc(x.city):"")+'</p>'+
-        (x.status!=="archived"?'<button class="btn" type="button" data-archive="'+esc(x.id)+'" style="width:100%">إخفاء الإعلان</button>':"")+'</article>';
+        '<button class="btn" type="button" data-edit="'+esc(x.id)+'" data-title="'+esc(x.title)+'" data-desc="'+esc(x.description)+'" style="width:100%;margin-bottom:8px">تعديل الإعلان</button>'+(x.status==="archived"?'<button class="btn" type="button" data-restore="'+esc(x.id)+'" style="width:100%">إظهار الإعلان</button>':'<button class="btn" type="button" data-archive="'+esc(x.id)+'" style="width:100%">إخفاء الإعلان</button>')+'</article>';
       }).join("");
     }).catch(function(e){myStatus.textContent="ما قدرناش نحمّل إعلاناتك: "+e.message});
   }
   myList.addEventListener("click",function(e){
+    var r=e.target.closest("[data-restore]");
+    if(r){r.disabled=true;api("/api/listings/"+encodeURIComponent(r.getAttribute("data-restore"))+"/restore",{method:"POST"}).then(loadMine).catch(function(err){r.disabled=false;myStatus.textContent="ما قدرناش نظهر الإعلان: "+err.message});return}
+    var ed=e.target.closest("[data-edit]");
+    if(ed){
+      var title=prompt("عنوان الإعلان",ed.getAttribute("data-title"));if(title===null)return;
+      var desc=prompt("وصف الإعلان",ed.getAttribute("data-desc"));if(desc===null)return;
+      ed.disabled=true;
+      api("/api/listings/"+encodeURIComponent(ed.getAttribute("data-edit")),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({title:title,description:desc})})
+      .then(loadMine).catch(function(err){ed.disabled=false;myStatus.textContent="ما قدرناش نعدّل الإعلان: "+err.message});
+      return;
+    }
     var b=e.target.closest("[data-archive]");if(!b)return;
     if(!confirm("تخفي الإعلان ده من قمرزونا؟"))return;
     b.disabled=true;
@@ -8670,6 +8699,11 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
     var user=window.QamarzunaPi&&window.QamarzunaPi.apiUser?window.QamarzunaPi.apiUser():null;
     status.textContent=user?("مسجل دخولك بـPi باسم "+user.pi_username+" ✅"):"مش مسجل دخولك بـPi دلوقتي.";
   }
+  var topBtn=document.getElementById("accountBtn");
+  if(topBtn)topBtn.addEventListener("click",function(e){
+    e.stopImmediatePropagation();e.preventDefault();
+    refresh();panel.style.display="grid";
+  },true);
   document.querySelectorAll("[data-mall-tab='mine']").forEach(function(b){
     b.addEventListener("click",function(e){
       if(b.textContent.indexOf("حسابي")>=0){
@@ -9003,6 +9037,51 @@ document.addEventListener("input",function(e){
     setTimeout(function(){panel.scrollIntoView()},500);
   }
 });
+</script>
+<script>
+(function(){if(!/qamarzuna-test-app|qamarzuna5009/.test(location.hostname))return;
+var b=document.createElement("button");b.textContent="تجربة دفع Testnet — 0.01";
+b.style.cssText="position:fixed;left:12px;bottom:96px;z-index:9999;padding:12px 16px;border:0;border-radius:999px;background:#6d28a8;color:#fff;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25)";
+b.onclick=function(){b.disabled=true;b.textContent="جارٍ فتح الدفع التجريبي...";
+function api(path,body){return fetch("https://qamarzuna-api-test.abdoabdoh87.workers.dev"+path,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+window.QamarzunaPi.apiToken()},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw new Error(path+" "+r.status);return r.json()})}
+window.QamarzunaPi.signIn().then(function(){return window.Pi.createPayment({amount:0.01,memo:"Qamarzuna Testnet payment test",metadata:{purpose:"qamarzuna_test_payment"}},{
+onReadyForServerApproval:function(id){api("/api/payments/approve",{paymentId:id}).catch(function(e){alert("فشل اعتماد الدفع: "+e.message)})},
+onReadyForServerCompletion:function(id,txid){api("/api/payments/complete",{paymentId:id,txid:txid}).then(function(){b.textContent="تمت تجربة الدفع ✅"}).catch(function(e){alert("فشل إكمال الدفع: "+e.message)})},
+onCancel:function(){b.disabled=false;b.textContent="تجربة دفع Testnet — 0.01"},
+onError:function(e){b.disabled=false;b.textContent="تجربة دفع Testnet — 0.01";alert("خطأ في الدفع التجريبي: "+(e&&e.message||e))}
+})}).catch(function(e){b.disabled=false;b.textContent="تجربة دفع Testnet — 0.01";alert("تعذر بدء الدفع: "+(e&&e.message||e))})};
+document.body.appendChild(b)})();
+</script>
+<script>
+document.addEventListener("click",function(e){
+  if(e.target.closest && e.target.closest("#accountBtn")){
+    e.preventDefault();e.stopPropagation();
+    var p=document.getElementById("accountPanel");
+    if(p){p.style.display="grid";p.style.zIndex="99999";
+      var u=window.QamarzunaPi&&window.QamarzunaPi.apiUser?window.QamarzunaPi.apiUser():null;
+      document.getElementById("accountStatus").textContent=u?("مسجل دخولك بـPi باسم "+u.pi_username+" ✅"):"مش مسجل دخولك بـPi دلوقتي.";
+    }
+  }
+},true);
+</script>
+<script>
+(function(){
+ var b=document.getElementById("accountBtn");
+ if(!b)return;
+ b.style.position="relative";b.style.zIndex="9999";
+ function open(e){
+  e.preventDefault();e.stopImmediatePropagation();
+  var old=document.getElementById("accountPopup");if(old)old.remove();
+  var u=window.QamarzunaPi&&window.QamarzunaPi.apiUser?window.QamarzunaPi.apiUser():null;
+  var d=document.createElement("div");d.id="accountPopup";
+  d.style.cssText="position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px";
+  d.innerHTML='<div style="background:#fff;color:#10233f;border-radius:22px;padding:24px;max-width:420px;width:100%;text-align:center;font-family:inherit"><h3 style="margin:0 0 12px">👤 حسابي</h3><p>'+(u?("مسجل دخولك بـPi باسم "+u.pi_username+" ✅"):"مش مسجل دخولك بـPi دلوقتي.")+'</p><button id="accountPopupClose" style="width:100%;padding:14px;border:0;border-radius:14px;background:#5B2D8E;color:#fff;font:inherit;font-weight:800">إغلاق</button></div>';
+  document.body.appendChild(d);
+  document.getElementById("accountPopupClose").onclick=function(){d.remove()};
+ }
+ b.addEventListener("touchend",open,{capture:true});
+ b.addEventListener("click",open,true);
+})();
 </script>
 </body>
 </html>
