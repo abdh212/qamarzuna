@@ -8989,5 +8989,20 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
   });
 })();
 </script>
+<script>
+/* mall-search-delegate */
+document.addEventListener("input",function(e){
+  if(e.target.id!=="mallSearch2"&&e.target.id!=="mallSearch")return;
+  var q=e.target.value.trim();if(!q)return;
+  var tab=document.querySelector('[data-mall-tab="real"]');if(tab)tab.click();
+  var panel=document.getElementById("realListingsPanel");
+  if(panel){panel.style.display="block";
+    panel.querySelectorAll(".ad-card").forEach(function(card){
+      card.style.display=card.textContent.indexOf(q)>=0?"":"none";
+    });
+    setTimeout(function(){panel.scrollIntoView()},500);
+  }
+});
+</script>
 </body>
 </html>
