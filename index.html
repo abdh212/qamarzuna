@@ -8792,7 +8792,12 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
     startY=null;
     if(dy>150){
       indicator.textContent="🔄 جاري التحديث...";
-      setTimeout(function(){location.reload()},350);
+      setTimeout(function(){
+        var active=document.querySelector(".view.active,.view:not([hidden])");
+        sessionStorage.setItem("qamarRefreshView",active?active.id:"");
+        sessionStorage.setItem("qamarRefreshScroll",String(window.scrollY));
+        location.reload();
+      },350);
     }else indicator.style.top="-50px";
   },{passive:true});
 })();
@@ -8840,6 +8845,25 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
     });
   }
   new MutationObserver(addButtons).observe(document.body,{childList:true,subtree:true});addButtons();
+})();
+</script>
+<script>
+(function(){
+  var view=sessionStorage.getItem("qamarRefreshView");
+  if(view===null)return;
+  sessionStorage.removeItem("qamarRefreshView");
+  var scroll=Number(sessionStorage.getItem("qamarRefreshScroll")||0);
+  sessionStorage.removeItem("qamarRefreshScroll");
+  var intro=document.getElementById("qamarIntro");
+  if(intro)intro.style.display="none";
+  var gate=document.getElementById("gate");
+  if(gate)gate.style.display="none";
+  if(view){
+    document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("active",v.id===view)});
+    var target=document.getElementById(view);
+    if(target&&target.scrollIntoView)target.scrollIntoView();
+  }
+  setTimeout(function(){window.scrollTo(0,scroll)},600);
 })();
 </script>
 </body>
