@@ -8793,11 +8793,9 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
     if(dy>150){
       indicator.textContent="🔄 جاري التحديث...";
       setTimeout(function(){
-        document.querySelectorAll("button").forEach(function(b){
-          if(b.textContent.indexOf("حدّث")>=0)b.click();
-        });
-        indicator.textContent="✅ اتحدّثت الصفحة";
-        setTimeout(function(){indicator.style.top="-50px"},900);
+        var active=document.querySelector(".view.active");
+        sessionStorage.setItem("qamarRefreshView",active?active.id.replace("view-",""):"home");
+        location.reload();
       },350);
     }else indicator.style.top="-50px";
   },{passive:true});
@@ -8860,9 +8858,10 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
   var gate=document.getElementById("gate");
   if(gate)gate.style.display="none";
   if(view){
-    document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("active",v.id===view)});
-    var target=document.getElementById(view);
-    if(target&&target.scrollIntoView)target.scrollIntoView();
+    setTimeout(function(){
+      var nav=document.querySelector('[data-go="'+view+'"]');
+      if(nav)nav.click();
+    },800);
   }
   setTimeout(function(){window.scrollTo(0,scroll)},600);
 })();
