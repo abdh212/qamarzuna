@@ -8793,10 +8793,11 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
     if(dy>150){
       indicator.textContent="🔄 جاري التحديث...";
       setTimeout(function(){
-        var active=document.querySelector(".view.active,.view:not([hidden])");
-        sessionStorage.setItem("qamarRefreshView",active?active.id:"");
-        sessionStorage.setItem("qamarRefreshScroll",String(window.scrollY));
-        location.reload();
+        document.querySelectorAll("button").forEach(function(b){
+          if(b.textContent.indexOf("حدّث")>=0)b.click();
+        });
+        indicator.textContent="✅ اتحدّثت الصفحة";
+        setTimeout(function(){indicator.style.top="-50px"},900);
       },350);
     }else indicator.style.top="-50px";
   },{passive:true});
