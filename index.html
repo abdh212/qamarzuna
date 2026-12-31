@@ -8919,5 +8919,61 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
   new MutationObserver(clean).observe(document.body,{childList:true,subtree:true});clean();
 })();
 </script>
+<script>
+(function(){
+  function addSearch(panelId){
+    var panel=document.getElementById(panelId);
+    if(!panel||panel.querySelector(".real-search"))return;
+    var box=document.createElement("div");box.className="real-search";
+    box.innerHTML='<input type="search" placeholder="ابحث في الإعلانات الحقيقية" style="width:100%;padding:12px;border-radius:12px;border:1px solid #cbd5e1;margin:10px 0;font:inherit">';
+    var input=box.querySelector("input");
+    input.addEventListener("input",function(){
+      var q=input.value.trim();
+      panel.querySelectorAll(".ad-card").forEach(function(card){
+        card.style.display=!q||card.textContent.indexOf(q)>=0?"":"none";
+      });
+    });
+    var grid=panel.querySelector(".ads-grid");
+    if(grid)panel.insertBefore(box,grid);
+  }
+  function enhance(){
+    addSearch("realListingsPanel");addSearch("serviceListingsPanel");
+    document.querySelectorAll("#myAdsPanel .ad-card").forEach(function(card){
+      if(card.querySelector(".edit-ad-btn"))return;
+      var archive=card.querySelector("[data-archive]");if(!archive)return;
+      var btn=document.createElement("button");btn.className="edit-ad-btn";btn.textContent="✏️ تعديل الإعلان";
+      btn.style.cssText="width:100%;margin-top:8px;padding:12px;border:0;border-radius:12px;background:#0ea5a4;color:#fff;font:inherit;font-weight:800;cursor:pointer";
+      btn.addEventListener("click",function(){
+        var title=prompt("عنوان الإعلان الجديد");if(!title)return;
+        var desc=prompt("وصف الإعلان الجديد");if(!desc)return;
+        var token=window.QamarzunaPi&&QamarzunaPi.apiToken&&QamarzunaPi.apiToken();
+        fetch("https://qamarzuna-api-test.abdoabdoh87.workers.dev/api/listings/"+archive.dataset.archive,{
+          method:"PATCH",headers:{"content-type":"application/json",authorization:"Bearer "+token},
+          body:JSON.stringify({title:title,description:desc})
+        }).then(function(r){
+          btn.textContent=r.ok?"اتعدل الإعلان ورجع للمراجعة ✅":"ما قدرناش نعدل الإعلان";
+        });
+      });
+      card.appendChild(btn);
+    });
+    document.querySelectorAll("#realListingsPanel .ad-card,#serviceListingsPanel .ad-card").forEach(function(card){
+      if(card.querySelector(".report-ad-btn"))return;
+      var contact=card.querySelector("[data-contact]");if(!contact)return;
+      var btn=document.createElement("button");btn.className="report-ad-btn";btn.textContent="🚩 بلاغ عن الإعلان";
+      btn.style.cssText="width:100%;margin-top:8px;padding:10px;border:0;border-radius:12px;background:#fee2e2;color:#991b1b;font:inherit;font-weight:800;cursor:pointer";
+      btn.addEventListener("click",function(){
+        var reason=prompt("سبب البلاغ");if(!reason)return;
+        var token=window.QamarzunaPi&&QamarzunaPi.apiToken&&QamarzunaPi.apiToken();
+        fetch("https://qamarzuna-api-test.abdoabdoh87.workers.dev/api/listings/"+contact.dataset.contact+"/report",{
+          method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+token},
+          body:JSON.stringify({reason:reason})
+        }).then(function(r){btn.textContent=r.ok?"وصل البلاغ للإدارة ✅":"ما قدرناش نبعت البلاغ"});
+      });
+      card.appendChild(btn);
+    });
+  }
+  new MutationObserver(enhance).observe(document.body,{childList:true,subtree:true});enhance();
+})();
+</script>
 </body>
 </html>
