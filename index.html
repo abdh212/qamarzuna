@@ -8675,5 +8675,43 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
   });
 })();
 </script>
+<div id="accountPanel" style="display:none;position:fixed;inset:0;z-index:1300;background:rgba(0,0,0,.55);place-items:center;padding:18px">
+  <div style="background:#fff;color:#10233f;border-radius:22px;padding:22px;max-width:420px;width:100%;text-align:center">
+    <h3 style="margin-top:0">👤 حسابي</h3>
+    <p id="accountStatus">جاري معرفة حالة تسجيل الدخول...</p>
+    <button id="accountLogin" type="button" style="width:100%;padding:14px;border:0;border-radius:14px;background:#5B2D8E;color:#fff;font:inherit;font-weight:800;margin-top:10px">تسجيل الدخول عبر Pi π</button>
+    <button id="accountLogout" type="button" style="width:100%;padding:14px;border:0;border-radius:14px;background:#fee2e2;color:#991b1b;font:inherit;font-weight:800;margin-top:10px">تسجيل الخروج</button>
+    <button id="accountClose" type="button" style="width:100%;padding:12px;border:0;border-radius:14px;background:#e2e8f0;font:inherit;font-weight:700;margin-top:10px">إغلاق</button>
+  </div>
+</div>
+<script>
+(function(){
+  var panel=document.getElementById("accountPanel");
+  var status=document.getElementById("accountStatus");
+  function refresh(){
+    var user=window.QamarzunaPi&&window.QamarzunaPi.apiUser?window.QamarzunaPi.apiUser():null;
+    status.textContent=user?("مسجل دخولك بـPi باسم "+user.pi_username+" ✅"):"مش مسجل دخولك بـPi دلوقتي.";
+  }
+  document.querySelectorAll("[data-mall-tab='mine']").forEach(function(b){
+    b.addEventListener("click",function(e){
+      if(b.textContent.indexOf("حسابي")>=0){
+        e.stopImmediatePropagation();e.preventDefault();
+        refresh();panel.style.display="grid";
+      }
+    },true);
+  });
+  document.getElementById("accountClose").addEventListener("click",function(){panel.style.display="none"});
+  document.getElementById("accountLogin").addEventListener("click",function(){
+    panel.style.display="none";
+    var gate=document.getElementById("gatePiBtn");
+    if(gate)gate.click();
+  });
+  document.getElementById("accountLogout").addEventListener("click",function(){
+    localStorage.removeItem("qamarNotifyRead");
+    status.textContent="تم تسجيل الخروج. هيتعاد تحميل قمرزونا.";
+    setTimeout(function(){location.reload()},700);
+  });
+})();
+</script>
 </body>
 </html>
