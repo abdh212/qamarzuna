@@ -8972,7 +8972,7 @@ document.addEventListener("click",function(e){
     var grid=document.getElementById("realListingsGrid");
     var status=document.getElementById("realListingsStatus");
     if(!panel||!grid||!status)return;
-    ["realListingsPanel","realAdPanel","myAdsPanel","messagesPanel","adminPanel"].forEach(function(id){
+    ["realListingsPanel","realAdPanel","myAdsPanel","messagesPanel"].forEach(function(id){
       var el=document.getElementById(id);if(el)el.style.display=(id==="realListingsPanel")?"":"none";});
     status.textContent="جارٍ تحميل إعلانات فئة "+name+"…";grid.innerHTML="";
     panel.scrollIntoView({behavior:"smooth"});
@@ -8986,7 +8986,7 @@ document.addEventListener("click",function(e){
           b.textContent="انشر أول إعلان في "+name;
           b.onclick=function(){
             var pub=document.getElementById("realAdPanel");
-            ["realListingsPanel","realAdPanel","myAdsPanel","messagesPanel","adminPanel"].forEach(function(id){
+            ["realListingsPanel","realAdPanel","myAdsPanel","messagesPanel"].forEach(function(id){
               var el=document.getElementById(id);if(el)el.style.display=(id==="realAdPanel")?"":"none";});
             var sel=document.getElementById("realAdCategory");if(sel)sel.value=cat;
             if(pub)pub.scrollIntoView({behavior:"smooth"});
