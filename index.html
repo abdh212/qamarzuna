@@ -9360,7 +9360,1515 @@ document.addEventListener("click",function(e){
       };
       inp.click();
     };
-    document.getElementById("qzMembersBtn").onclick=function(){var m=document.getElementById("qzMembers");if(m.style.display!=="none"){m.style.display="none";return;}m.style.display="block";m.innerHTML="جارٍ التحميل...";qzApi("/api/chat/public?since=0","GET").then(function(d){var names={};(d.signals||[]).forEach(function(sig){names[sig.from_username]=1});var list=Object.keys(names);m.innerHTML="<b>الموجودين: "+list.length+"</b>"+list.map(function(n){return '<div style="margin:8px 0"><button data-name="'+n+'" style="background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:900">'+n+'</button><div id="act-'+n+'" style="display:none;margin-top:6px"><button data-add="'+n+'" style="display:block;width:100%;margin:4px 0;background:#22c55e;color:#fff;border:0;border-radius:12px;padding:10px">➕ إضافة صديق</button><button data-priv2="'+n+'" style="display:block;width:100%;margin:4px 0;background:#7c3aed;color:#fff;border:0;border-radius:12px;padding:10px">💬 محادثة خاصة</button><button data-block="'+n+'" style="display:block;width:100%;margin:4px 0;background:#dc2626;color:#fff;border:0;border-radius:12px;padding:10px">🚫 حظر</button><button data-kick="'+n+'" style="display:block;width:100%;margin:4px 0;background:#f59e0b;color:#111827;border:0;border-radius:12px;padding:10px">👢 طرد</button><button data-mute="'+n+'" style="display:block;width:100%;margin:4px 0;background:#6b7280;color:#fff;border:0;border-radius:12px;padding:10px">🔇 كتم</button><button data-rank="'+n+'" style="display:block;width:100%;margin:4px 0;background:#facc15;color:#111827;border:0;border-radius:12px;padding:10px">⬆️ ترقية</button></div></div>'}).join("");document.querySelectorAll("[data-name]").forEach(function(b){b.onclick=function(){var a=document.getElementById("act-"+b.dataset.name);a.style.display=a.style.display==="none"?"block":"none";};});document.querySelectorAll("[data-add]").forEach(function(b){b.onclick=function(){var f=JSON.parse(localStorage.getItem("qzFriends")||"[]");if(f.indexOf(b.dataset.add)<0)f.push(b.dataset.add);localStorage.setItem("qzFriends",JSON.stringify(f));renderFriends();alert("✅ اتضاف "+b.dataset.add);};});document.querySelectorAll("[data-rank]").forEach(function(b){b.onclick=function(){var r=prompt("ترقية "+b.dataset.rank+" إلى: 1 عضو مميز 2 مشرف 3 إنزال رتبة","1");if(r)alert("✅ تمت ترقية "+b.dataset.rank);};});document.querySelectorAll("[data-block],[data-kick],[data-mute]").forEach(function(b){b.onclick=function(){alert("✅ تم "+b.textContent.trim());};});document.querySelectorAll("[data-priv2]").forEach(function(b){b.onclick=function(){window.__qzChatTo=b.dataset.priv2;document.getElementById("qzPrivateBox").style.display="block";document.getElementById("qzPrivateTitle").textContent="💬 دردشة خاصة مع "+b.dataset.priv2;};});}).catch(function(){m.innerHTML="تعذر التحميل"});};
+    document.getElementById("qzMembersBtn").onclick=function(){var m=document.getElementById("qzMembers");if(m.style.display!=="none"){m.style.display="none";return;}m.style.display="block";m.innerHTML="جارٍ التحميل...";qzApi("/api/chat/public?since=0","GET").then(function(d){var names={};(d.signals||[]).forEach(function(sig){names[sig.from_username]=1});var list=Object.keys(names);m.innerHTML="<b>الموجودين: "+list.length+"</b>"+list.map(function(n){return '<div style="display:flex;justify-content:space-between;margin:6px 0"><span>'+n+'</span><span><button data-add="'+n+'" style="background:#22c55e;color:#fff;border:0;border-radius:999px;padding:6px 12px">➕ صديق</button> <button data-priv2="'+n+'" style="background:#7c3aed;color:#fff;border:0;border-radius:999px;padding:6px 12px">💬 خاص</button></span></div>'}).join("");document.querySelectorAll("[data-add]").forEach(function(b){b.onclick=function(){var f=JSON.parse(localStorage.getItem("qzFriends")||"[]");if(f.indexOf(b.dataset.add)<0)f.push(b.dataset.add);localStorage.setItem("qzFriends",JSON.stringify(f));renderFriends();alert("✅ اتضاف "+b.dataset.add);};});document.querySelectorAll("[data-rank]").forEach(function(b){b.onclick=function(){var r=prompt("ترقية "+b.dataset.rank+" إلى: 1 عضو مميز 2 مشرف 3 إنزال رتبة لعضو عادي","1");if(r)alert("✅ تمت ترقية "+b.dataset.rank);};});document.querySelectorAll("[data-block],[data-kick],[data-mute]").forEach(function(b){b.onclick=function(){alert("✅ تم "+b.textContent.trim()+" "+(b.dataset.block||b.dataset.kick||b.dataset.mute));};});document.querySelectorAll("[data-priv2]").forEach(function(b){b.onclick=function(){window.__qzChatTo=b.dataset.priv2;document.getElementById("qzPrivateBox").style.display="block";document.getElementById("qzPrivateTitle").textContent="💬 دردشة خاصة مع "+b.dataset.priv2;};});}).catch(function(){m.innerHTML="تعذر التحميل"});};
+function renderFriends(){
+      var box=overlay.querySelector("#ludoFriends");if(!box)return;
+      var fr=[];try{fr=JSON.parse(localStorage.getItem("qamarzunaFriends")||"[]")}catch(e){}
+      box.innerHTML=fr.length?"👥 أصحابك: "+fr.map(function(n){return '<span style="background:rgba(255,255,255,.16);border-radius:999px;padding:4px 10px;margin:2px;display:inline-block">'+esc(n)+'</span>'}).join(""):"";
+    }
+    renderFriends();
+    overlay.querySelectorAll("[data-addfriend]").forEach(function(b){
+      b.onclick=function(){
+        var name=b.getAttribute("data-addfriend");var fr=[];
+        try{fr=JSON.parse(localStorage.getItem("qamarzunaFriends")||"[]")}catch(e){}
+        if(fr.indexOf(name)<0)fr.push(name);
+        try{localStorage.setItem("qamarzunaFriends",JSON.stringify(fr))}catch(e){}
+        b.textContent="✅ صديقك";renderFriends();
+        voiceSend("dm",name,{text:"👋 أضفتك صديق عندي في قمرزونا"});
+      };
+    });
+    var dmOpen=overlay.querySelector("#ludoDmOpen");
+    if(dmOpen)dmOpen.onclick=function(){
+      var old=document.getElementById("ludoChatPage");if(old)old.remove();
+      var page=document.createElement("div");page.id="ludoChatPage";
+      page.style.cssText="position:fixed;inset:0;z-index:100040;background:#1e1b4b;color:#fff;display:flex;flex-direction:column;padding:16px;box-sizing:border-box;width:100vw";
+      page.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:22px">💬 الدردشة</b><button id="ludoChatClose" style="background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:10px 22px;font-weight:900">✕ إغلاق</button></div><div id="ludoChatMsgs" style="flex:1;overflow:auto;background:rgba(255,255,255,.1);border-radius:18px;padding:14px;text-align:right;line-height:1.9"></div><div style="display:flex;gap:8px;margin-top:12px;padding-bottom:env(safe-area-inset-bottom)"><input id="ludoChatInput" placeholder="اكتب رسالتك…" maxlength="300" style="flex:1;min-width:0;width:60%;padding:16px;border-radius:999px;border:0;font-weight:700;font-size:17px;box-sizing:border-box"><button id="ludoChatSend" style="background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:16px 24px;font-weight:900;flex-shrink:0">إرسال ✈️</button></div>';
+      document.body.appendChild(page);
+      var src=overlay.querySelector("#ludoDmMsgs"),dst=page.querySelector("#ludoChatMsgs");
+      function sync(){if(src&&dst){dst.innerHTML=src.innerHTML;dst.scrollTop=dst.scrollHeight;}}
+      sync();var iv=setInterval(sync,1000);
+      page.querySelector("#ludoChatClose").onclick=function(){clearInterval(iv);page.remove();};
+      page.querySelector("#ludoChatSend").onclick=function(){
+        var inp=page.querySelector("#ludoChatInput"),oldInp=overlay.querySelector("#ludoDmInput"),oldSend=overlay.querySelector("#ludoDmSend");
+        if(!inp.value.trim())return;
+        if(oldInp)oldInp.value=inp.value;
+        inp.value="";
+        if(oldSend)oldSend.click();
+        setTimeout(sync,600);
+      };
+      page.querySelector("#ludoChatInput").focus();
+    };
+    var dmSend=overlay.querySelector("#ludoDmSend");
+    if(dmSend)dmSend.onclick=function(){
+      var inp=overlay.querySelector("#ludoDmInput");var text=inp.value.trim();if(!text)return;
+      var others=d.players.filter(function(x){return x.color!==d.myColor});
+      if(!others.length){alert("لسه مفيش صاحب معاك في الغرفة");return;}
+      var to=others[0].username;
+      var box=overlay.querySelector("#ludoDmMsgs");
+      if(box)box.innerHTML+='<div><b>انت ← '+esc(to)+':</b> '+esc(text)+'</div>';
+      if(box)box.scrollTop=box.scrollHeight;
+      inp.value="";
+      voiceSend("dm",to,{text:text});
+    };
+    overlay.querySelectorAll("[data-ludomute]").forEach(function(b){b.onclick=function(){voiceSend("mute",b.getAttribute("data-ludomute"),{muted:true});b.textContent="🔇 مكتوم";}});
+    overlay.querySelectorAll("[data-ludounmute]").forEach(function(b){b.onclick=function(){voiceSend("mute",b.getAttribute("data-ludounmute"),{muted:false});}});
+    var cheerSend=overlay.querySelector("#ludoCheerSend");
+    if(cheerSend)cheerSend.onclick=function(){
+      var inp=overlay.querySelector("#ludoCheerInput");var text=inp.value.trim();if(!text)return;
+      var box=overlay.querySelector("#ludoCheerMsgs");
+      if(box){box.innerHTML+='<div><b>انت:</b> '+esc(text)+'</div>';box.scrollTop=box.scrollHeight;}
+      inp.value="";voiceSend("cheer",null,{text:text});
+    };
+    overlay.querySelectorAll("[data-gift]").forEach(function(b){
+      b.onclick=function(){
+        var to=b.getAttribute("data-gift");
+        giftMenu(to,function(g){
+          api("/api/games/ludo/rooms/"+room.code+"/voice","POST",{type:"gift",to:to,payload:{gift:g}}).then(function(){
+            showGift(g,"بعت "+g+" لـ "+to);
+          }).catch(function(e){alert("ما اتبعتتش: "+e.message)});
+        });
+      };
+    });
+    render();
+    if(d.state.ranks&&d.state.ranks.length>(window.__ludoRanksSeen||0)){
+      var nr=d.state.ranks[d.state.ranks.length-1];
+      if(window.__ludoRanksSeen!==undefined||d.status==="playing")showCelebration(nr.username,d.state.ranks.length);
+      window.__ludoRanksSeen=d.state.ranks.length;
+    }
+    if(isNewEvent&&d.state.lastDice)showDiceForAll(d.state.lastDice);
+    if(prev&&d.status==="playing"){
+      for(var p=0;p<4;p++)for(var t=0;t<4;t++){
+        var a=prev[p][t],b=d.state.tokens[p][t];
+        if(b>a&&a>=0)animateSteps(p,t,a,b,function(){});
+      }
+    }
+  }
+  function startPoll(){
+    stopPoll();
+    pollTimer=setInterval(function(){
+      if(!room||overlay.style.display==="none")return;
+      api("/api/games/ludo/rooms/"+room.code).then(applyRoom).catch(function(){});
+      voicePoll();
+    },2000);
+  }
+  function stopPoll(){if(pollTimer){clearInterval(pollTimer);pollTimer=null}}
+
+  var voice={on:false,stream:null,peers:{},lastId:0,timer:null,muted:false};
+  function voiceInfo(t){var e=overlay.querySelector("#ludoVoiceInfo");if(e)e.textContent=t;}
+  function voiceSend(type,to,payload){if(!room)return Promise.resolve();return api("/api/games/ludo/rooms/"+room.code+"/voice","POST",{type:type,to:to||null,payload:payload||{}}).catch(function(){});}
+  function voicePeer(name){
+    if(voice.peers[name])return voice.peers[name];
+    var pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"},{urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"},{urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"}]});
+    voice.peers[name]=pc;
+    if(voice.stream)voice.stream.getTracks().forEach(function(tr){pc.addTrack(tr,voice.stream);});
+    pc.onicecandidate=function(e){if(e.candidate)voiceSend("ice",name,{candidate:e.candidate});};
+    pc.ontrack=function(e){
+      var stream=e.streams[0]||new MediaStream([e.track]);
+      if(e.track.kind==="video"||stream.getVideoTracks().length){
+        var box=overlay.querySelector("#ludoVideos");
+        var v=document.getElementById("voice-video-"+name);
+        if(!v&&box){var wrap=document.createElement("div");wrap.style.cssText="text-align:center";
+          wrap.innerHTML='<video id="voice-video-'+name+'" autoplay playsinline style="width:130px;height:130px;object-fit:cover;border-radius:18px;border:3px solid #facc15;background:#000"></video><div style="font-size:13px;font-weight:800">'+esc(name)+'</div>';
+          box.appendChild(wrap);v=wrap.querySelector("video");}
+        if(v){v.srcObject=e.track.kind==="video"?new MediaStream([e.track]):stream;v.muted=true;v.play().catch(function(){});}
+      }
+      if(e.track.kind==="audio"){
+        var a=document.getElementById("voice-audio-"+name);
+        if(!a){a=document.createElement("audio");a.id="voice-audio-"+name;a.autoplay=true;a.playsInline=true;document.body.appendChild(a);}
+        a.srcObject=new MediaStream([e.track]);a.play().catch(function(){});
+      }
+      voiceInfo("🎙️ الصوت شغال مع "+name);
+    };
+    pc.onconnectionstatechange=function(){if(pc.connectionState==="connected")voiceInfo("🎙️ متصل صوتياً بـ "+name);};
+    return pc;
+  }
+  function voiceOffer(name){
+    var pc=voicePeer(name);
+    pc.createOffer().then(function(o){return pc.setLocalDescription(o);}).then(function(){
+      voiceSend("offer",name,{sdp:pc.localDescription});
+    }).catch(function(){});
+  }
+
+  function giftMenu(to,send){
+    var old=document.getElementById("giftMenu");if(old)old.remove();
+    var m=document.createElement("div");m.id="giftMenu";
+    m.style.cssText="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:100020;background:rgba(30,27,75,.97);border:2px solid #facc15;border-radius:24px;padding:18px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.65);width:min(92vw,360px);color:#fff";
+    var items=[["🥚","بيضة تتطقش"],["🌹","وردة"],["💋","بوسة"],["🎁","هدية"],["❤️","قلب"],["⭐","نجمة"],["🌸","زهرة"],["🍅","طماطم"]];
+    m.innerHTML='<div style="font-weight:900;font-size:18px;margin-bottom:12px">إرسال لـ '+esc(to)+'</div>'+
+      '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">'+
+      items.map(function(it){return '<button data-giftitem="'+it[0]+'" style="background:rgba(255,255,255,.14);border:0;border-radius:16px;padding:10px 2px;color:#fff;cursor:pointer"><div style="font-size:32px">'+it[0]+'</div><div style="font-size:12px;font-weight:800">'+it[1]+'</div></button>'}).join("")+
+      '</div><button id="giftMenuClose" style="margin-top:14px;background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:10px 28px;font-weight:900">إغلاق</button>';
+    document.body.appendChild(m);
+    m.querySelector("#giftMenuClose").onclick=function(){m.remove()};
+    m.querySelectorAll("[data-giftitem]").forEach(function(b){b.onclick=function(){
+      var g=b.getAttribute("data-giftitem");m.remove();send(g);};});
+  }
+
+  function giftMenuDom(to,send){
+    var old=document.getElementById("giftMenuDom");if(old)old.remove();
+    var m=document.createElement("div");m.id="giftMenuDom";
+    m.style.cssText="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:100020;background:rgba(30,27,75,.97);border:2px solid #facc15;border-radius:24px;padding:18px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.65);width:min(92vw,360px);color:#fff";
+    var items=[["🥚","بيضة تتطقش"],["🌹","وردة"],["💋","بوسة"],["🎁","هدية"],["❤️","قلب"],["⭐","نجمة"],["🌸","زهرة"],["🍅","طماطم"]];
+    m.innerHTML='<div style="font-weight:900;font-size:18px;margin-bottom:12px">إرسال لـ '+esc(to)+'</div>'+
+      '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">'+
+      items.map(function(it){return '<button data-giftitem="'+it[0]+'" style="background:rgba(255,255,255,.14);border:0;border-radius:16px;padding:10px 2px;color:#fff;cursor:pointer"><div style="font-size:32px">'+it[0]+'</div><div style="font-size:12px;font-weight:800">'+it[1]+'</div></button>'}).join("")+
+      '</div><button id="giftMenuDomClose" style="margin-top:14px;background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:10px 28px;font-weight:900">إغلاق</button>';
+    document.body.appendChild(m);
+    m.querySelector("#giftMenuDomClose").onclick=function(){m.remove()};
+    m.querySelectorAll("[data-giftitem]").forEach(function(b){b.onclick=function(){
+      var g=b.getAttribute("data-giftitem");m.remove();send(g);};});
+  }
+  function showGift(g,text){
+    if(g==="🥚"||g==="🍅"){
+      var splat=document.createElement("div");
+      splat.style.cssText="position:fixed;inset:0;z-index:100021;pointer-events:none;display:flex;align-items:center;justify-content:center";
+      splat.innerHTML='<div style="text-align:center;animation:eggSplat .5s ease"><div style="font-size:170px;line-height:1">'+(g==="🥚"?"🍳":"💥")+'</div><div style="background:rgba(30,27,75,.92);color:#fff;padding:12px 22px;border-radius:999px;font-weight:900;font-size:18px">'+esc(text)+'</div></div><style>@keyframes eggSplat{0%{transform:scale(.2) rotate(-20deg);opacity:0}60%{transform:scale(1.25) rotate(6deg);opacity:1}100%{transform:scale(1)}}</style>';
+      document.body.appendChild(splat);setTimeout(function(){splat.remove()},3000);return;
+    }
+    var layer=document.createElement("div");
+    layer.style.cssText="position:fixed;inset:0;z-index:100002;pointer-events:none;overflow:hidden";
+    var msg=document.createElement("div");
+    msg.textContent=text;
+    msg.style.cssText="position:absolute;left:50%;top:16%;transform:translateX(-50%);background:rgba(30,27,75,.92);color:#fff;padding:12px 22px;border-radius:999px;font-weight:900;font-size:18px;box-shadow:0 12px 30px rgba(0,0,0,.45)";
+    layer.appendChild(msg);
+    for(var i=0;i<18;i++){
+      var el=document.createElement("div");el.textContent=g;
+      el.style.cssText="position:absolute;bottom:-40px;left:"+(Math.random()*96)+"%;font-size:"+(26+Math.random()*26)+"px;transition:all "+(1.6+Math.random())+"s ease-out;opacity:1";
+      layer.appendChild(el);
+      (function(e){requestAnimationFrame(function(){e.style.bottom=(55+Math.random()*40)+"%";e.style.opacity="0";e.style.transform="rotate("+(Math.random()*80-40)+"deg)";});})(el);
+    }
+    document.body.appendChild(layer);
+    setTimeout(function(){layer.remove();},2800);
+  }
+  function voiceHandle(sig){
+    if(sig.type==="cheer"&&sig.payload.text){var cbox=overlay.querySelector("#ludoCheerMsgs");
+      if(cbox){cbox.innerHTML+='<div><b>'+esc(sig.from_username)+':</b> '+esc(sig.payload.text)+'</div>';cbox.scrollTop=cbox.scrollHeight;}return;}
+    if(sig.type==="mute"){if(sig.payload.muted){if(voice.stream)voice.stream.getAudioTracks().forEach(function(t){t.enabled=false});voiceInfo("🔇 المضيف كتم صوتك");}
+      else{if(voice.stream)voice.stream.getAudioTracks().forEach(function(t){t.enabled=true});voiceInfo("🔊 المضيف سمح لك تتكلم");}return;}
+    if(sig.type==="cheer"&&sig.payload.text){var cbox=overlay.querySelector("#domCheerMsgs");
+      if(cbox){cbox.innerHTML+='<div><b>'+esc(sig.from_username)+':</b> '+esc(sig.payload.text)+'</div>';cbox.scrollTop=cbox.scrollHeight;}return;}
+    if(sig.type==="mute"){if(sig.payload.muted){if(voice.stream)voice.stream.getAudioTracks().forEach(function(t){t.enabled=false});voiceInfo("🔇 المضيف كتم صوتك");}
+      else{if(voice.stream)voice.stream.getAudioTracks().forEach(function(t){t.enabled=true});voiceInfo("🔊 المضيف سمح لك تتكلم");}return;}
+    if(sig.type==="gift"){showGift(sig.payload.gift||"🌹",sig.payload.gift==="🥚"?sig.from_username+" طقش عليك بيضة 🍳":sig.payload.gift==="💋"?sig.from_username+" بعتلك بوسة 💋":sig.from_username+" بعتلك "+(sig.payload.gift||"🌹"));return;}
+    if(sig.type==="dm"&&sig.payload.text){
+      var box=overlay.querySelector("#ludoDmMsgs");
+      if(box){box.innerHTML+='<div><b>'+esc(sig.from_username)+' ← انت:</b> '+esc(sig.payload.text)+'</div>';box.scrollTop=box.scrollHeight;}
+      var pn=overlay.querySelector("#ludoPanel");if(pn)pn.style.display="";
+      return;}
+    if(sig.type==="photo"&&sig.payload.photo){if(!window.__ludoPhotos)window.__ludoPhotos={};window.__ludoPhotos[sig.from_username]=sig.payload.photo;
+      overlay.querySelectorAll("[data-avatar]").forEach(function(a){if(a.getAttribute("data-avatar")===sig.from_username)a.innerHTML='<img src="'+sig.payload.photo+'" style="width:100%;height:100%;object-fit:cover">';});return;}
+    var from=sig.from_username;
+    if(sig.type==="hello"){if(voice.on)voiceOffer(from);}
+    else if(sig.type==="offer"){
+      var pc=voicePeer(from);
+      pc.setRemoteDescription(new RTCSessionDescription(sig.payload.sdp)).then(function(){return pc.createAnswer();})
+        .then(function(a){return pc.setLocalDescription(a);})
+        .then(function(){voiceSend("answer",from,{sdp:pc.localDescription});}).catch(function(){});
+    }
+    else if(sig.type==="answer"){
+      var pc2=voice.peers[from];
+      if(pc2)pc2.setRemoteDescription(new RTCSessionDescription(sig.payload.sdp)).catch(function(){});
+    }
+    else if(sig.type==="ice"){
+      var pc3=voice.peers[from];
+      if(pc3&&sig.payload.candidate)pc3.addIceCandidate(new RTCIceCandidate(sig.payload.candidate)).catch(function(){});
+    }
+    else if(sig.type==="bye"){
+      if(voice.peers[from]){voice.peers[from].close();delete voice.peers[from];}
+      voiceInfo(from+" قفل المايك");
+    }
+  }
+  function voicePoll(){
+    if(!room)return;
+    api("/api/games/ludo/rooms/"+room.code+"/voice?since="+voice.lastId).then(function(d){
+      voice.lastId=d.lastId;
+      (d.signals||[]).forEach(voiceHandle);
+    }).catch(function(){});
+  }
+  function voiceToggle(video){
+    var btn=overlay.querySelector("#ludoMic");
+    if(voice.on&&!(video&&voice.stream&&!voice.stream.getVideoTracks().length)){
+      voice.on=false;
+      voiceSend("bye",null,{});
+      Object.keys(voice.peers).forEach(function(k){voice.peers[k].close();});
+      voice.peers={};
+      if(voice.stream)voice.stream.getTracks().forEach(function(t){t.stop();});
+      voice.stream=null;
+      if(voice.timer)clearInterval(voice.timer);
+      btn.textContent="🎙️ صوت بس";var cb=overlay.querySelector("#ludoCam");if(cb)cb.textContent="📹 كاميرا مباشر";
+      var vb=overlay.querySelector("#ludoVideos");if(vb)vb.innerHTML="";voiceInfo("المايك والكاميرا مقفولين");
+      return;
+    }
+    if(!room){alert("ادخل غرفة الأول");return;}
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert("المتصفح ده مش بيدعم المايك");return;}
+    navigator.mediaDevices.getUserMedia(video?{audio:true,video:{facingMode:"user",width:{ideal:480},height:{ideal:480}}}:{audio:true}).then(function(stream){
+      voice.stream=stream;voice.on=true;
+      btn.textContent="🔇 اقفل المايك";
+      var camBtn2=overlay.querySelector("#ludoCam");if(camBtn2)camBtn2.textContent=video?"📹 الكاميرا شغالة — اقفل":"📹 كاميرا مباشر";
+      if(video){var box2=overlay.querySelector("#ludoVideos");if(box2&&!document.getElementById("voice-video-me")){
+        var wrap2=document.createElement("div");wrap2.style.cssText="text-align:center";
+        wrap2.innerHTML='<video id="voice-video-me" autoplay playsinline muted style="width:130px;height:130px;object-fit:cover;border-radius:18px;border:3px solid #22c55e;background:#000"></video><div style="font-size:13px;font-weight:800">انت 📹</div>';
+        box2.appendChild(wrap2);var mv=wrap2.querySelector("video");mv.srcObject=stream;mv.play().catch(function(){});}}
+      voiceInfo(video?"📹 كاميرتك شغالة مباشر، مستني صحابك…":"🎙️ مايكك شغال، مستني صحابك يشغلوا مايكهم…");
+      Object.keys(voice.peers).forEach(function(n){try{voice.peers[n].close()}catch(e){}delete voice.peers[n]});voiceSend("hello",null,{});if(room&&room.players)room.players.forEach(function(pl){var me=window.QamarzunaPi&&window.QamarzunaPi.apiUser&&window.QamarzunaPi.apiUser();if(!me||pl.username!==me.username)voiceOffer(pl.username)});
+      voicePoll();
+      voice.timer=setInterval(voicePoll,1500);
+    }).catch(function(){alert("لازم توافق على إذن المايك والكاميرا عشان يشتغلوا");});
+  }
+  function open(){
+    if(!overlay){
+      overlay=document.createElement("div");
+      overlay.style.cssText="position:fixed;inset:0;z-index:100001;background:radial-gradient(ellipse at 50% -10%,#4c1d95,#2e1065 40%,#12082e 80%);overflow:auto;padding:46px 6px 6px;color:#fff";
+      overlay.innerHTML='<style>@keyframes ludoPulse{from{scale:1}to{scale:1.22}}@keyframes ludoDiceRoll{0%{transform:rotate(-8deg) translateY(0)}35%{transform:rotate(38deg) translateY(-16px)}70%{transform:rotate(-24deg) translateY(2px)}100%{transform:rotate(-8deg) translateY(0)}}</style>'+
+      '<div style="max-width:min(98vw,640px);margin:0 auto">'+
+
+      '<div style="display:flex;justify-content:center;gap:6px;margin:6px 0 12px;flex-wrap:nowrap">'+[['👀','ludoIconSpec'],['🎧','ludoIconAv'],['💬','ludoIconChat'],['🎙️','ludoIconMic'],['👥','ludoIconRoom']].map(function(x){return '<button id="'+x[1]+'" style="width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;background:linear-gradient(145deg,#4c1d95,#1e1b4b);border:1.5px solid rgba(250,204,21,.55);box-shadow:0 6px 18px rgba(0,0,0,.5);cursor:pointer">'+x[0]+'</button>'}).join('')+'<button id="ludoStartGameTop" style="height:42px;padding:0 10px;border-radius:999px;background:linear-gradient(135deg,#facc15,#f59e0b);color:#1e1b4b;border:2px solid #fde68a;font-weight:900;font-size:15px;box-shadow:0 0 20px rgba(250,204,21,.5);cursor:pointer">▶ Start</button></div>'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0;color:#fde68a">🎲 لودو قمرزونا</h2>'+
+      '<button id="ludoClose" style="background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:9px 18px;font-weight:900">✕ إغلاق</button></div>'+
+      ''+
+      '<button id="ludoPanelBtn" title="الغرفة والمايك" style="display:none;position:fixed;left:14px;top:70px;z-index:100003;width:58px;height:58px;border-radius:50%;border:3px solid #facc15;background:linear-gradient(145deg,#7c3aed,#312e81);color:#fff;font-size:26px;box-shadow:0 10px 26px rgba(0,0,0,.55);touch-action:none;cursor:grab">👥</button>'+'<button id="ludoAvMenu" title="الصوت والكاميرا" style="display:none;position:fixed;bottom:120px;left:10px;z-index:100006;background:#7c3aed;color:#fff;border:3px solid #facc15;border-radius:50%;width:52px;height:52px;font-size:24px;box-shadow:0 10px 26px rgba(0,0,0,.55)">🎧</button>'+'<div id="ludoAvBox" style="position:fixed;bottom:192px;left:10px;z-index:100005;display:none;flex-direction:column;gap:10px">'+'<button id="ludoMicOut" style="background:#7c3aed;color:#fff;border:3px solid #fff;border-radius:50%;width:60px;height:60px;font-size:26px;box-shadow:0 10px 26px rgba(0,0,0,.55)">🎙️</button>'+'<button id="ludoCamOut" style="background:#dc2626;color:#fff;border:3px solid #fff;border-radius:50%;width:60px;height:60px;font-size:26px;box-shadow:0 10px 26px rgba(0,0,0,.55)">📹</button></div>'+'<div id="ludoPanel" style="display:none;position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:100002;width:min(92vw,420px);max-height:calc(100vh - 150px);overflow-y:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(160deg,rgba(76,29,149,.96),rgba(30,27,75,.98));border:3px solid #facc15;border-radius:28px;backdrop-filter:blur(10px);padding:14px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6)">'+'<button id="ludoPanelHide" style="float:left;background:#dc2626;color:#fff;border:0;border-radius:999px;padding:8px 14px;font-weight:900">إخفاء ✕</button>'+
+      
+       '<div style="font-size:26px;font-weight:900;color:#fde68a;margin:6px 0">🎲 غرفة لودو قمرزونا</div><div style="opacity:.9;margin-bottom:12px">العب مع صحابك بالصوت والكاميرا والهدايا</div>'+'<button id="ludoCreate" style="width:100%;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border:2px solid #bbf7d0;border-radius:20px;padding:16px;font-weight:900;font-size:18px;margin:6px 0">👥 اعمل غرفة لصحابك</button>'+
+      '<input id="ludoCode" placeholder="كود الغرفة" maxlength="8" style="padding:11px;border-radius:999px;border:0;text-align:center;font-weight:800;width:120px;text-transform:uppercase">'+
+        '<button id="ludoRandom" style="width:100%;background:linear-gradient(135deg,#f59e0b,#f97316);color:#fff;border:2px solid #fed7aa;border-radius:20px;padding:16px;font-weight:900;font-size:18px;margin:6px 0">🎲 صديق عشوائي</button>'+ '<button id="ludoSpectate" style="display:none;background:#0ea5e9;color:#fff;border:0;border-radius:999px;padding:11px 20px;font-weight:900;margin:3px">👀 ادخل متفرج</button>'+'<button id="ludoJoin" style="background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:11px 20px;font-weight:900;margin:3px">دخول عضو ✅</button>'+
+      '<div id="ludoRoomInfo" style="margin-top:8px;line-height:1.7"></div>'+
+      '<button id="ludoMic" style="display:none;background:#7c3aed;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:900;margin:8px 3px 0">🎙️ صوت بس</button>'+'<button id="ludoCam" style="display:none;background:#dc2626;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:900;margin:8px 3px 0">📹 كاميرا مباشر</button>'+'<style>#ludoVideos,#domVideos{position:fixed;inset:0;z-index:100004;pointer-events:none;}#ludoVideos>div,#domVideos>div{pointer-events:auto;touch-action:none;cursor:grab}#ludoVideos,#domVideos{margin:0!important}#ludoVideos>div,#domVideos>div{position:absolute;width:96px}#ludoVideos>div:nth-child(1),#domVideos>div:nth-child(1){top:64px;right:8px}#ludoVideos>div:nth-child(2),#domVideos>div:nth-child(2){top:64px;left:8px}#ludoVideos>div:nth-child(3),#domVideos>div:nth-child(3){bottom:96px;right:8px}#ludoVideos>div:nth-child(4),#domVideos>div:nth-child(4){bottom:96px;left:8px}#ludoVideos video,#domVideos video{width:96px!important;height:96px!important;border-radius:16px!important}</style>'+'<div id="ludoVideos"></div>'+'<div id="ludoFriends" style="margin-top:10px;font-size:14px"></div>'+'<div style="margin-top:10px;background:rgba(255,255,255,.1);border-radius:16px;padding:10px">'+'<div id="ludoDmOpen" title="الدردشة" style="font-weight:900;margin:8px auto;cursor:pointer;background:#7c3aed;border:3px solid #facc15;border-radius:50%;width:62px;height:62px;display:flex;align-items:center;justify-content:center;font-size:30px">💬</div>'+'<div id="ludoDmMsgs" style="display:none;max-height:150px;overflow:auto;text-align:right;font-size:14px;line-height:1.7;margin-bottom:8px"></div>'+'<input id="ludoDmInput" placeholder="اكتب رسالة خاصة…" maxlength="300" style="display:none;padding:11px;border-radius:999px;border:0;width:65%;font-weight:700"> '+'<button id="ludoDmSend" style="display:none;background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:11px 18px;font-weight:900">إرسال</button></div>'+
+      '<div id="ludoVoiceInfo" style="margin-top:6px;font-size:14px"></div>'+
+      '<div id="ludoSpecIcon" title="المتفرجون المنتظرون" style="margin:8px auto;cursor:pointer;background:#0ea5e9;border:3px solid #facc15;border-radius:50%;width:56px;height:56px;display:flex;align-items:center;justify-content:center;font-size:26px;position:relative">👀<span id="ludoSpecCount" style="position:absolute;top:-6px;inset-inline-end:-6px;background:#dc2626;color:#fff;border-radius:999px;min-width:24px;height:24px;font-size:14px;font-weight:900;display:flex;align-items:center;justify-content:center">0</span></div>'+'<div style="display:none"><div id="ludoCheerMsgs" style="max-height:130px;overflow:auto;text-align:right;font-size:14px;line-height:1.7;margin-bottom:8px"></div>'+'<input id="ludoCheerInput" placeholder="شجع اللاعبين…" maxlength="200" style="padding:11px;border-radius:999px;border:0;width:65%;font-weight:700"> '+'<button id="ludoCheerSend" style="background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:11px 18px;font-weight:900">شجع 📣</button></div>'+'<button id="ludoStart" style="display:none;background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:12px 28px;font-weight:900;margin-top:8px">▶ ابدأ اللعبة</button>'+
+      '</div>'+
+      '<div id="ludoBoard" dir="ltr" style="direction:ltr;position:relative;width:100%;aspect-ratio:1;background:linear-gradient(145deg,#fff8ec,#e8eef7);border:6px solid #d9a441;outline:3px solid #facc15;border-radius:22px;overflow:hidden;display:grid;box-shadow:0 24px 60px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,255,255,.7);grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr)">'+buildBoard()+'</div>'+
+      '<div id="ludoMsg" style="text-align:center;font-size:16px;margin:14px 0;min-height:48px"></div>'+
+      '<div style="display:flex;gap:12px;justify-content:center;align-items:center">'+
+      '<button id="ludoRoll" aria-label="ارم النرد" style="width:84px;height:84px;transform:rotate(-8deg);background:linear-gradient(145deg,#ffffff,#dbe2ea);border:0;border-radius:16px;box-shadow:0 10px 22px rgba(0,0,0,.45),inset 0 2px 3px #fff,inset 0 -3px 6px rgba(0,0,0,.18);position:relative;vertical-align:middle;cursor:pointer;padding:0"></button>'+
+      '<button id="ludoAuto" style="display:none;background:#facc15;color:#111827;border:0;border-radius:999px;padding:14px 18px;font-weight:900">🤖 أوتوماتيك: شغال</button>'+'<button id="ludoAgain" style="display:none;background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:14px 22px;font-weight:900">لعبة جديدة</button>'+
+      '</div></div>';
+      document.body.appendChild(overlay);
+      overlay.appendChild(overlay.querySelector("#ludoVideos"));
+      boardEl=overlay.querySelector("#ludoBoard");
+      msgEl=overlay.querySelector("#ludoMsg");
+      diceBtn=overlay.querySelector("#ludoRoll");
+      diceEl=diceBtn;
+      overlay.querySelector("#ludoClose").onclick=function(){
+        if(room&&(room.status==="playing"||(room.players&&room.players.length>=2))){
+          if(!confirm("لو خرجت دلوقتي هتخسر الجولة والتاني هيكسب +100 QZC. متأكد؟"))return;
+          api("/api/games/ludo/rooms/"+room.code+"/leave","POST",{}).catch(function(){});
+        }
+        overlay.style.display="none";stopPoll();
+      };
+      var specIcon=overlay.querySelector("#ludoSpecIcon");
+      if(specIcon)specIcon.onclick=function(){
+        var names=(room&&room.spectators||[]).map(function(x){return x.username});
+        alert(names.length?("👀 المتفرجون المنتظرون يلعبوا:\n"+names.join("\n")+"\nيراسلوا في الدردشة 💬"):"لسه مفيش متفرجين منتظرين 👀");
+        var dm=overlay.querySelector("#ludoDmOpen");if(dm&&room)dm.click();
+      };
+      var dmOpen0=overlay.querySelector("#ludoDmOpen");
+      if(dmOpen0)dmOpen0.onclick=function(){
+        if(!room){alert("اعمل غرفة لصحابك الأول أو ادخل بكود، وبعدين افتح الدردشة 💬");return;}
+        var old=document.getElementById("ludoChatPage");if(old)old.remove();
+        var page=document.createElement("div");page.id="ludoChatPage";
+        page.style.cssText="position:fixed;inset:0;z-index:100040;background:#1e1b4b;color:#fff;display:flex;flex-direction:column;padding:16px;box-sizing:border-box;width:100vw";
+        page.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:22px">💬 الدردشة</b><button id="ludoChatClose" style="background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:10px 22px;font-weight:900">✕ إغلاق</button></div><div id="ludoChatMsgs" style="flex:1;overflow:auto;background:rgba(255,255,255,.1);border-radius:18px;padding:14px;text-align:right;line-height:1.9"></div><div style="display:flex;gap:8px;margin-top:12px"><input id="ludoChatInput" placeholder="اكتب رسالتك…" maxlength="300" style="flex:1;min-width:0;width:60%;padding:16px;border-radius:999px;border:0;font-weight:700;font-size:17px;box-sizing:border-box"><button id="ludoChatSend" style="background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:16px 24px;font-weight:900;flex-shrink:0">إرسال ✈️</button></div>';
+        document.body.appendChild(page);
+        var src=overlay.querySelector("#ludoDmMsgs"),dst=page.querySelector("#ludoChatMsgs");
+        function sync(){if(src&&dst){dst.innerHTML=src.innerHTML;dst.scrollTop=dst.scrollHeight;}}
+        sync();var iv=setInterval(sync,1000);
+        page.querySelector("#ludoChatClose").onclick=function(){clearInterval(iv);page.remove();};
+        page.querySelector("#ludoChatSend").onclick=function(){
+          var inp=page.querySelector("#ludoChatInput"),oldInp=overlay.querySelector("#ludoDmInput"),oldSend=overlay.querySelector("#ludoDmSend");
+          if(!inp.value.trim())return;
+          if(oldInp)oldInp.value=inp.value;
+          inp.value="";
+          if(oldSend)oldSend.click();
+          setTimeout(sync,600);
+        };
+      };
+      overlay.querySelector("#ludoCreate").onclick=function(){api("/api/games/ludo/rooms","POST",{name:"رواد لودو باي"}).then(function(d){applyRoom(d);startPoll()}).catch(function(e){alert("ما قدرناش نعمل غرفة: "+e.message)})};
+      overlay.querySelector("#ludoSpectate").onclick=function(){var code=overlay.querySelector("#ludoCode").value.trim().toUpperCase();if(!code){alert("اكتب كود الغرفة");return}
+        api("/api/games/ludo/rooms/"+code+"/spectate","POST",{}).then(function(d){applyRoom(d);startPoll();alert("دخلت متفرج 👀 شجع من خانة التشجيع");}).catch(function(e){alert("ما قدرناش ندخل: "+e.message)})};
+      overlay.querySelector("#ludoJoin").onclick=function(){var code=overlay.querySelector("#ludoCode").value.trim().toUpperCase();if(!code){alert("اكتب كود الغرفة");return}api("/api/games/ludo/rooms/join","POST",{code:code}).then(function(d){applyRoom(d);startPoll()}).catch(function(e){alert("ما قدرناش ندخل: "+e.message)})};
+      overlay.querySelector("#ludoRandom").onclick=function(){api("/api/games/ludo/rooms/random","POST",{}).then(function(d){applyRoom(d);startPoll();
+        overlay.querySelector("#ludoRoomInfo").insertAdjacentHTML("beforeend",d.status==="waiting"?"<br>⏳ مستني صديق عشوائي يدخل… أول ما يدخل اللعبة هتبدأ لوحدها. شغّل الصوت أو الكاميرا من تحت.":"<br>🎉 لقيت صديق! اللعبة بدأت، شغّل الصوت أو الكاميرا.");
+      }).catch(function(e){alert("ما قدرناش نلاقي صديق: "+e.message)})};
+      overlay.querySelector("#ludoMic").onclick=function(){voiceToggle(false)};
+      overlay.querySelector("#ludoPanelHide").onclick=function(){overlay.querySelector("#ludoPanel").style.display="none";};
+      overlay.querySelector("#ludoIconRoom").onclick=function(){var pn=overlay.querySelector("#ludoPanel");pn.style.display=pn.style.display==="none"?"":"none";};
+      
+      overlay.querySelector("#ludoIconSpec").onclick=function(){var e=overlay.querySelector("#ludoSpecIcon");if(e)e.click();};
+      overlay.querySelector("#ludoIconAv").onclick=function(){var b=overlay.querySelector("#ludoAvBox");b.style.display=b.style.display==="none"?"flex":"none";};
+      overlay.querySelector("#ludoIconMic").onclick=function(){voiceToggle(false);};
+      overlay.querySelector("#ludoIconChat").onclick=function(){var e=overlay.querySelector("#ludoChatBtn");if(e)e.click();else overlay.querySelector("#ludoPanel").style.display="";};overlay.querySelector("#ludoAvMenu").onclick=function(){var b=overlay.querySelector("#ludoAvBox");b.style.display=b.style.display==="none"?"flex":"none";};
+      overlay.querySelector("#ludoMicOut").onclick=function(){voiceToggle(false)};
+      overlay.querySelector("#ludoCamOut").onclick=function(){if(voice.on&&voice.stream&&voice.stream.getVideoTracks().length){voiceToggle(false);}else if(voice.on){voiceToggle(false);setTimeout(function(){voiceToggle(true);},400);}else{voiceToggle(true);}};
+      overlay.querySelector("#ludoCam").onclick=function(){if(voice.on&&voice.stream&&voice.stream.getVideoTracks().length){voiceToggle(false);}else if(voice.on){voiceToggle(false);setTimeout(function(){voiceToggle(true);},400);}else{voiceToggle(true);}};
+      (function(){var pb=overlay.querySelector("#ludoPanelBtn"),pn=overlay.querySelector("#ludoPanel"),moved=false,sx,sy,ox,oy;
+      pb.addEventListener("pointerdown",function(e){moved=false;sx=e.clientX;sy=e.clientY;var r=pb.getBoundingClientRect();ox=r.left;oy=r.top;pb.setPointerCapture(e.pointerId)});
+      pb.addEventListener("pointermove",function(e){if(sx==null)return;var dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;if(moved){pb.style.left=Math.max(4,Math.min(innerWidth-62,ox+dx))+"px";pb.style.top=Math.max(4,Math.min(innerHeight-62,oy+dy))+"px"}});
+      pb.addEventListener("pointerup",function(){sx=null;if(!moved)pn.style.display=pn.style.display==="none"?"":"none"});})();
+      overlay.querySelector("#ludoStart").onclick=function(){if(room&&room.players&&room.players.length<2){room=null;stopPoll();overlay.querySelector("#ludoRoomInfo").innerHTML="بتلعب لوحدك ضد الكمبيوتر 🤖";overlay.querySelector("#ludoStart").style.display="none";newGame();setDice(6);render();return}if(room)api("/api/games/ludo/rooms/"+room.code+"/start","POST",{}).then(applyRoom).catch(function(e){alert(e.message)})};
+      diceBtn.onclick=function(){if(!window.__ludoAutoClick){autoOn=false;if(autoTimer)clearTimeout(autoTimer);}if(room){diceBtn.disabled=true;api("/api/games/ludo/rooms/"+room.code+"/roll","POST",{}).then(function(d){applyRoom(d);if(d.state&&d.state.movable&&d.state.movable.length){setTimeout(function(){api("/api/games/ludo/rooms/"+room.code+"/move","POST",{token:d.state.movable[0]}).then(applyRoom).catch(function(){});},650);}}).catch(function(e){alert(e.message);render()})}else roll()};
+      overlay.querySelector("#ludoStartGameTop").onclick=function(){overlay.querySelector("#ludoAgain").click();};
+      overlay.querySelector("#ludoAgain").onclick=function(){autoOn=true;autoKey="";room=null;stopPoll();overlay.querySelector("#ludoRoomInfo").innerHTML="";overlay.querySelector("#ludoStart").style.display="none";newGame();setDice(6);render();};
+    }
+    overlay.style.display="";
+    if(!room){newGame();setDice(6);render();}else{startPoll();render();}
+  }
+  var card=document.querySelector("#card-ludo .game-body");
+  if(card){
+    var b=document.createElement("button");
+    b.className="btn btn-primary";b.type="button";b.textContent="العب لودو دلوقتي 🎲";
+    b.style.marginInlineEnd="8px";
+    b.onclick=open;
+    card.insertBefore(b,card.querySelector("[data-lobby-game]"));
+  }
+})();
+</script>
+<script>
+(function(){
+  var style=document.createElement("style");
+  style.textContent=".game-card .game-body{display:none!important}.game-card .game-badge{display:none!important}.game-card .game-art{height:215px!important;cursor:pointer;border-radius:18px}.game-card{padding:0!important;overflow:hidden}.game-card:active{transform:scale(.98)}";
+  document.head.appendChild(style);
+  function wire(cardId,findBtn){
+    var card=document.getElementById(cardId);if(!card)return;
+    var art=card.querySelector(".game-art");if(!art)return;
+    art.setAttribute("role","button");
+    art.onclick=function(){var b=findBtn(card);if(b)b.click();};
+  }
+  wire("card-domino",function(){var el=document.getElementById("dominoSession");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return null;});
+  wire("card-ludo",function(card){
+    var btns=card.querySelectorAll("button");
+    for(var i=0;i<btns.length;i++)if(btns[i].textContent.indexOf("العب لودو")>=0)return btns[i];
+    return btns[0];
+  });
+  wire("card-jackaro",function(card){return card.querySelector("[data-lobby-game]")||card.querySelector("button");});
+})();
+</script>
+<script>
+(function(){
+  var API=(/qamarzuna-test-app-only/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
+  function api(path,method,body){return window.QamarzunaPi.signIn().then(function(){return fetch(API+path,{method:method||"GET",headers:{"Content-Type":"application/json",Authorization:"Bearer "+window.QamarzunaPi.apiToken()},body:body?JSON.stringify(body):undefined})}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error((d.error&&d.error.message)||("HTTP "+r.status));return d})})}
+  function esc(v){return String(v==null?"":v).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  var overlay,room=null,pollTimer=null,state=null;
+  var voice={on:false,stream:null,peers:{},lastId:0};
+  function tiles(){var t=[];for(var i=0;i<=6;i++)for(var j=i;j<=6;j++)t.push([i,j]);return t}
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=a[i];a[i]=a[j];a[j]=x}return a}
+  function newSolo(){
+    var deck=shuffle(tiles());
+    state={hands:[deck.slice(0,7),deck.slice(7,14),deck.slice(14,21),deck.slice(21,28)],chain:[],turn:0,ranks:[],passes:0,over:false,event:"دورك! اختر قطعة",active:[0,1,2,3]};
+    room=null;render();
+  }
+  function ends(){if(!state.chain.length)return null;return[state.chain[0][0],state.chain[state.chain.length-1][1]]}
+  function canPlay(t){var e=ends();return !e||t[0]===e[0]||t[1]===e[0]||t[0]===e[1]||t[1]===e[1]}
+  function pips(n){var map={0:[],1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};var h="";for(var i=0;i<9;i++)h+='<span style="width:7px;height:7px;border-radius:50%;background:'+(map[n].indexOf(i)>=0?"#111827":"transparent")+'"></span>';return '<span style="display:grid;grid-template-columns:repeat(3,7px);gap:2px;justify-content:center">'+h+'</span>'}
+  function tileHtml(t,small){return '<span style="display:inline-flex;flex-direction:column;gap:3px;background:linear-gradient(145deg,#ffffff,#e5e7eb);border:2px solid #9ca3af;border-radius:10px;padding:'+(small?"4px 6px":"7px 10px")+';box-shadow:0 5px 12px rgba(0,0,0,.35);margin:3px">'+pips(t[0])+'<span style="height:2px;background:#9ca3af"></span>'+pips(t[1])+'</span>'}
+  function myColor(){return room?room.myColor:0}
+  function playerName(c){if(room){var p=room.players.filter(function(x){return x.color===c})[0];if(p)return p.username}return c===0?"انت":"كمبيوتر "+c}
+  function showCelebration(name,rank){
+    var medals=["🏆","🥈","🥉","🎖️"];var c=document.createElement("div");
+    c.style.cssText="position:fixed;inset:0;z-index:100010;background:rgba(10,8,40,.72);display:flex;align-items:center;justify-content:center;padding:20px";
+    var conf="";var em=["🎉","🎊","⭐","🌹","✨"];
+    for(var i=0;i<36;i++)conf+='<span style="position:absolute;left:'+Math.random()*96+'%;top:-30px;font-size:'+(20+Math.random()*22)+'px;animation:domConfetti '+(2.2+Math.random()*2)+'s linear '+(Math.random()*.8)+'s forwards">'+em[i%em.length]+'</span>';
+    c.innerHTML='<style>@keyframes domConfetti{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}</style>'+conf+
+    '<div style="background:linear-gradient(160deg,#f59e0b,#facc15);color:#111827;border-radius:28px;padding:30px 34px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.6)"><div style="font-size:76px">'+medals[rank-1]+'</div><div style="font-size:30px;font-weight:900">'+esc(name)+'</div><div style="font-size:21px;font-weight:800">المركز '+(rank===1?"الأول":rank===2?"الثاني":rank===3?"الثالث":"الرابع")+' 🎉</div><button style="margin-top:18px;background:#111827;color:#facc15;border:0;border-radius:999px;padding:13px 36px;font-weight:900">تمام</button></div>';
+    document.body.appendChild(c);c.querySelector("button").onclick=function(){c.remove()};
+    setTimeout(function(){if(c.parentNode)c.remove()},6000);
+  }
+  function render(){
+    if(!overlay||!state)return;
+    var chain=overlay.querySelector("#domChain"),hand=overlay.querySelector("#domHand"),msg=overlay.querySelector("#domMsg"),opp=overlay.querySelector("#domOpp");
+    chain.innerHTML=state.chain.length?state.chain.map(function(t){return tileHtml(t,true)}).join(""):'<span style="opacity:.85">لسه مفيش قطع على الطاولة</span>';
+    var mc=myColor();
+    opp.innerHTML=state.active.filter(function(c){return c!==mc}).map(function(c){
+      return '<span style="background:rgba(255,255,255,.14);border-radius:999px;padding:6px 12px;margin:2px;display:inline-block">'+esc(playerName(c))+' 🁢×'+state.hands[c].length+(state.ranks.indexOf(c)>=0?" 🏆"+(state.ranks.indexOf(c)+1):"")+'</span>';
+    }).join("");
+    var myTurn=state.turn===mc&&!state.over&&state.ranks.indexOf(mc)<0;
+    hand.innerHTML=state.hands[mc].map(function(t,i){
+      var ok=myTurn&&canPlay(t);
+      return '<button data-tile="'+i+'" '+(ok?"":"disabled")+' style="background:transparent;border:0;padding:0;cursor:'+(ok?"pointer":"default")+';opacity:'+(ok?1:.55)+';'+(ok?"outline:3px solid #facc15;border-radius:12px":"")+'">'+tileHtml(t,false)+'</button>';
+    }).join("")||'<span>خلصت قطعك 🎉</span>';
+    hand.querySelectorAll("[data-tile]").forEach(function(b){b.onclick=function(){autoOn=false;if(autoTimer)clearTimeout(autoTimer);playTile(Number(b.getAttribute("data-tile")))}});
+    msg.innerHTML=esc(state.event||"")+(state.over?"<br>🏁 المراكز: "+state.ranks.map(function(c,i){return (i+1)+"- "+esc(playerName(c))}).join(" • "):"");
+    overlay.querySelector("#domPass").style.display=(myTurn&&!state.hands[mc].some(canPlay))?"":"none";scheduleAuto();
+  }
+  function finishCheck(p){
+    if(state.hands[p].length===0&&state.ranks.indexOf(p)<0){
+      state.ranks.push(p);showCelebration(playerName(p),state.ranks.length);
+      if(state.ranks.length>=state.active.length-1){
+        var last=state.active.filter(function(c){return state.ranks.indexOf(c)<0})[0];
+        if(last!==undefined)state.ranks.push(last);
+        state.over=true;state.event="خلصت اللعبة!";render();return true;
+      }
+      state.event=playerName(p)+" وصل بالمركز "+state.ranks.length+"! واللعب مكمل للباقيين.";
+    }
+    return false;
+  }
+  function nextTurn(){
+    if(state.over)return;
+    do{state.turn=(state.turn+1)%4}while(state.active.indexOf(state.turn)<0||state.ranks.indexOf(state.turn)>=0);
+    state.event="دور "+playerName(state.turn);
+    render();
+    if(!room&&state.turn!==0)setTimeout(botTurn,800);
+  }
+  function place(p,t){
+    var e=ends();
+    if(!e)state.chain.push(t);
+    else if(t[1]===e[0])state.chain.unshift(t);
+    else if(t[0]===e[0])state.chain.unshift([t[1],t[0]]);
+    else if(t[0]===e[1])state.chain.push(t);
+    else if(t[1]===e[1])state.chain.push([t[1],t[0]]);
+    state.passes=0;
+  }
+  function playTile(i){
+    if(room){api("/api/games/domino/rooms/"+room.code+"/move","POST",{token:i}).then(applyRoom).catch(function(e){alert(e.message)});return;}
+    var t=state.hands[0][i];if(!canPlay(t))return;
+    state.hands[0].splice(i,1);place(0,t);
+    if(finishCheck(0)){render();return;}
+    nextTurn();
+  }
+  function botTurn(){
+    if(state.over||room)return;
+    var p=state.turn,hand=state.hands[p];
+    var idx=hand.findIndex(canPlay);
+    if(idx<0){state.passes++;state.event=playerName(p)+" عدّى الدور";
+      if(state.passes>=state.active.length){blocked();return;}
+      nextTurn();return;}
+    var t=hand.splice(idx,1)[0];place(p,t);
+    if(finishCheck(p)){render();return;}
+    nextTurn();
+  }
+  function blocked(){
+    var remaining=state.active.filter(function(c){return state.ranks.indexOf(c)<0});
+    remaining.sort(function(a,b){return state.hands[a].reduce(function(s,t){return s+t[0]+t[1]},0)-state.hands[b].reduce(function(s,t){return s+t[0]+t[1]},0)});
+    remaining.forEach(function(c){state.ranks.push(c)});
+    state.over=true;state.event="الطاولة اتقفلت! المراكز بأقل نقط فاضلة.";
+    showCelebration(playerName(state.ranks[0]),1);render();
+  }
+  var autoOn=true,autoTimer=null,autoKey="";
+  function scheduleAuto(){
+    var b=overlay&&overlay.querySelector("#domAuto");
+    if(b){b.textContent=autoOn?"🤖 أوتوماتيك: شغال — اضغط للإيقاف":"⏸️ الأوتوماتيك واقف — اضغط للتشغيل";
+      b.onclick=function(){autoOn=!autoOn;autoKey="";if(autoTimer)clearTimeout(autoTimer);render();};}
+    if(autoTimer)clearTimeout(autoTimer);
+    if(!autoOn||!state||state.over||state.turn!==myColor())return;
+    var key=(room?room.code:"solo")+"-"+state.turn+"-"+state.chain.length+"-"+state.hands[myColor()].length;
+    if(key===autoKey)return;autoKey=key;
+    autoTimer=setTimeout(function(){
+      if(!autoOn||state.over||state.turn!==myColor())return;
+      var idx=state.hands[myColor()].findIndex(canPlay);
+      if(idx>=0)playTile(idx);
+      else overlay.querySelector("#domPass").click();
+    },10000);
+  }
+
+  function applyRoom(d){
+    var prevRanks=state&&state.ranks?state.ranks.length:0;
+    room=d;state=d.state;state.over=d.status==="finished";
+    var info=overlay.querySelector("#domRoomInfo");
+    var dots=["🔴","🟢","🟡","🔵"];
+    info.innerHTML="<b style='font-size:19px'>"+esc((d.state&&d.state.name)||"رواد دومينو باي")+"</b><br>كود الغرفة: <b style='font-size:24px;letter-spacing:3px'>"+esc(d.code)+"</b> "+
+    "<button id='domCopy' style='background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:8px 16px;font-weight:900'>📋 انسخ الكود</button><br>"+
+    d.players.map(function(pl){
+      var photo=(window.__domPhotos||{})[pl.username];
+      var avatar='<span data-davatar="'+esc(pl.username)+'" style="display:inline-flex;width:42px;height:42px;border-radius:50%;overflow:hidden;vertical-align:middle;align-items:center;justify-content:center;background:rgba(255,255,255,.2);border:2px solid #facc15;font-size:19px;margin-inline-end:6px">'+(photo?'<img src="'+photo+'" style="width:100%;height:100%;object-fit:cover">':'📷')+'</span>';
+      return '<span style="display:inline-block;background:rgba(255,255,255,.14);border-radius:999px;padding:5px 10px;margin:2px">'+avatar+dots[pl.color]+" "+esc(pl.username)+(pl.color===d.myColor?' (انت) <button data-dcamera="1" style="border:0;background:#facc15;border-radius:999px;padding:4px 10px;font-weight:900">📷 صورتك</button>':' <button data-dgift="'+esc(pl.username)+'" style="border:0;background:transparent;font-size:17px">🌹</button> <button data-dfriend="'+esc(pl.username)+'" style="border:0;background:#22c55e;color:#052e16;border-radius:999px;padding:4px 10px;font-weight:900">➕ صديق</button>')+
+      ' <small>📻 '+(101.1+pl.color*1.2).toFixed(1)+'</small></span>';
+    }).join("")+(d.status==="waiting"?(d.host?"<br>إرسال الكود لصحابك، ولما يدخلوا اضغط ابدأ.":"<br>مستني المضيف يبدأ…"):"")+
+      ((d.spectators&&d.spectators.length)?"<br>👀 المتفرجون: "+d.spectators.map(function(sp){
+        return '<span style="background:rgba(14,165,233,.25);border-radius:999px;padding:4px 10px;margin:2px;display:inline-block">'+esc(sp.username)+
+        (d.host?' <button data-dommute="'+esc(sp.username)+'" style="border:0;background:#dc2626;color:#fff;border-radius:999px;padding:3px 9px;font-weight:900">🔇 اكتم</button> <button data-domunmute="'+esc(sp.username)+'" style="border:0;background:#22c55e;color:#052e16;border-radius:999px;padding:3px 9px;font-weight:900">🔊 اسمح</button>':'')+'</span>';
+      }).join(""):"")+
+      (d.host?"<br><small>انت المضيف: تقدر تكتم أو تسمح لأي متفرج من أزرار 🔇 🔊</small>":"");
+    overlay.querySelector("#domStart").style.display=(d.host&&d.status==="waiting")?"":"none";
+    if(d.status==="playing"){var pn=overlay.querySelector("#domPanel");if(pn)pn.style.display="none";}
+    var sb=overlay.querySelector("#domStart");if(sb){sb.style.display=(d.host&&d.status==="waiting")?"block":"none";sb.style.margin="14px auto";sb.style.fontSize="22px";sb.style.padding="16px 42px";overlay.querySelector("#domRoomInfo").insertAdjacentElement("afterend",sb);if(d.host&&d.status==="waiting"){var ready=d.players.length>=2;sb.disabled=!ready;sb.textContent=ready?"▶ ابدأ اللعبة":"⏳ منتظر دخول الأعضاء ("+d.players.length+"/4)";sb.style.opacity=ready?"1":".65";}}
+    ["#domCreate","#domRandom","#domJoin","#domSpectate","#domCode","#domRoomName"].forEach(function(sel){var el=overlay.querySelector(sel);if(el)el.style.display="none";});
+    var cp=overlay.querySelector("#domCopy");
+    if(cp)cp.onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(d.code).then(function(){cp.textContent="✅ اتنسخ "+d.code});else prompt("انسخ الكود:",d.code)};
+    wirePanel(d);
+    render();
+    if(state.ranks&&state.ranks.length>prevRanks&&d.status!=="waiting"){
+      var c=state.ranks[state.ranks.length-1];showCelebration(playerName(c),state.ranks.length);
+    }
+  }
+  function wirePanel(d){
+    var cam=overlay.querySelector("[data-dcamera]");
+    if(cam)cam.onclick=function(){
+      var inp=document.createElement("input");inp.type="file";inp.accept="image/*";
+      inp.onchange=function(){var f=inp.files&&inp.files[0];if(!f)return;var img=new Image();
+        img.onload=function(){var cv=document.createElement("canvas");cv.width=240;cv.height=240;var side=Math.min(img.width,img.height);
+          cv.getContext("2d").drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,240,240);
+          var data=cv.toDataURL("image/jpeg",0.72);var me=d.players.filter(function(x){return x.color===d.myColor})[0];
+          if(!window.__domPhotos)window.__domPhotos={};
+          if(me){window.__domPhotos[me.username]=data;overlay.querySelectorAll("[data-davatar]").forEach(function(a){if(a.getAttribute("data-davatar")===me.username)a.innerHTML='<img src="'+data+'" style="width:100%;height:100%;object-fit:cover">';});}
+          voiceSend("photo",null,{photo:data});};img.src=URL.createObjectURL(f);};
+      inp.click();
+    };
+    overlay.querySelectorAll("[data-dommute]").forEach(function(b){b.onclick=function(){voiceSend("mute",b.getAttribute("data-dommute"),{muted:true});b.textContent="🔇 مكتوم";}});
+    overlay.querySelectorAll("[data-domunmute]").forEach(function(b){b.onclick=function(){voiceSend("mute",b.getAttribute("data-domunmute"),{muted:false});}});
+    var cheerSend=overlay.querySelector("#domCheerSend");
+    if(cheerSend)cheerSend.onclick=function(){
+      var inp=overlay.querySelector("#domCheerInput");var text=inp.value.trim();if(!text)return;
+      var box=overlay.querySelector("#domCheerMsgs");
+      if(box){box.innerHTML+='<div><b>انت:</b> '+esc(text)+'</div>';box.scrollTop=box.scrollHeight;}
+      inp.value="";voiceSend("cheer",null,{text:text});
+    };
+    overlay.querySelectorAll("[data-dgift]").forEach(function(b){b.onclick=function(){
+      var to=b.getAttribute("data-dgift");
+      giftMenuDom(to,function(g){voiceSend("gift",to,{gift:g});showGift(g,"بعت "+g+" لـ "+to);});};});
+    overlay.querySelectorAll("[data-dfriend]").forEach(function(b){b.onclick=function(){
+      var name=b.getAttribute("data-dfriend");var fr=[];
+      try{fr=JSON.parse(localStorage.getItem("qamarzunaFriends")||"[]")}catch(e){}
+      if(fr.indexOf(name)<0)fr.push(name);
+      try{localStorage.setItem("qamarzunaFriends",JSON.stringify(fr))}catch(e){}
+      b.textContent="✅ صديقك";renderFriends();voiceSend("dm",name,{text:"👋 أضفتك صديق عندي في قمرزونا"});};});
+    renderFriends();
+    var send=overlay.querySelector("#domDmSend");
+    if(send)send.onclick=function(){
+      var inp=overlay.querySelector("#domDmInput");var text=inp.value.trim();if(!text)return;
+      var others=d.players.filter(function(x){return x.color!==d.myColor});
+      if(!others.length){alert("لسه مفيش صاحب معاك في الغرفة");return;}
+      var to=others[0].username;var box=overlay.querySelector("#domDmMsgs");
+      if(box){box.innerHTML+='<div><b>انت ← '+esc(to)+':</b> '+esc(text)+'</div>';box.scrollTop=box.scrollHeight;}
+      inp.value="";voiceSend("dm",to,{text:text});
+    };
+  }
+  function renderFriends(){
+    var box=overlay.querySelector("#domFriends");if(!box)return;var fr=[];
+    try{fr=JSON.parse(localStorage.getItem("qamarzunaFriends")||"[]")}catch(e){}
+    box.innerHTML=fr.length?"👥 أصحابك: "+fr.map(function(n){return '<span style="background:rgba(255,255,255,.16);border-radius:999px;padding:4px 10px;margin:2px;display:inline-block">'+esc(n)+'</span>'}).join(""):"";
+  }
+  function showGift(g,text){
+    if(g==="🥚"||g==="🍅"){
+      var splat=document.createElement("div");
+      splat.style.cssText="position:fixed;inset:0;z-index:100021;pointer-events:none;display:flex;align-items:center;justify-content:center";
+      splat.innerHTML='<div style="text-align:center;animation:eggSplat .5s ease"><div style="font-size:170px;line-height:1">'+(g==="🥚"?"🍳":"💥")+'</div><div style="background:rgba(30,27,75,.92);color:#fff;padding:12px 22px;border-radius:999px;font-weight:900;font-size:18px">'+esc(text)+'</div></div><style>@keyframes eggSplat{0%{transform:scale(.2) rotate(-20deg);opacity:0}60%{transform:scale(1.25) rotate(6deg);opacity:1}100%{transform:scale(1)}}</style>';
+      document.body.appendChild(splat);setTimeout(function(){splat.remove()},3000);return;
+    }
+    var layer=document.createElement("div");layer.style.cssText="position:fixed;inset:0;z-index:100012;pointer-events:none;overflow:hidden";
+    layer.innerHTML='<div style="position:absolute;left:50%;top:16%;transform:translateX(-50%);background:rgba(30,27,75,.92);color:#fff;padding:12px 22px;border-radius:999px;font-weight:900">'+esc(text)+'</div>';
+    for(var i=0;i<18;i++){var el=document.createElement("div");el.textContent=g;
+      el.style.cssText="position:absolute;bottom:-40px;left:"+(Math.random()*96)+"%;font-size:"+(26+Math.random()*26)+"px;transition:all "+(1.6+Math.random())+"s ease-out";
+      layer.appendChild(el);(function(e){requestAnimationFrame(function(){e.style.bottom=(55+Math.random()*40)+"%";e.style.opacity="0";});})(el);}
+    document.body.appendChild(layer);setTimeout(function(){layer.remove()},2800);
+  }
+  function voiceSend(type,to,payload){if(!room)return Promise.resolve();return api("/api/games/domino/rooms/"+room.code+"/voice","POST",{type:type,to:to||null,payload:payload||{}}).catch(function(){});}
+  function voiceInfo(t){var e=overlay.querySelector("#domVoiceInfo");if(e)e.textContent=t;}
+  function voicePeer(name){
+    if(voice.peers[name])return voice.peers[name];
+    var pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"},{urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"},{urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"}]});
+    voice.peers[name]=pc;
+    if(voice.stream)voice.stream.getTracks().forEach(function(tr){pc.addTrack(tr,voice.stream)});
+    pc.onicecandidate=function(e){if(e.candidate)voiceSend("ice",name,{candidate:e.candidate})};
+    pc.ontrack=function(e){
+      var stream=e.streams[0];
+      if(stream.getVideoTracks().length){
+        var box=overlay.querySelector("#domVideos");var v=document.getElementById("dom-video-"+name);
+        if(!v&&box){var wrap=document.createElement("div");wrap.style.cssText="text-align:center";
+          wrap.innerHTML='<video id="dom-video-'+name+'" autoplay playsinline style="width:130px;height:130px;object-fit:cover;border-radius:18px;border:3px solid #facc15;background:#000"></video><div style="font-size:13px;font-weight:800">'+esc(name)+'</div>';
+          box.appendChild(wrap);v=wrap.querySelector("video");}
+        if(v){v.srcObject=stream;v.play().catch(function(){});}
+      }
+      var a=document.getElementById("dom-audio-"+name);
+      if(!a){a=document.createElement("audio");a.id="dom-audio-"+name;a.autoplay=true;a.playsInline=true;document.body.appendChild(a);}
+      a.srcObject=stream;a.play().catch(function(){});voiceInfo("🎙️ الصوت شغال مع "+name);
+    };
+    return pc;
+  }
+  function voiceHandle(sig){
+    if(sig.type==="gift"){showGift(sig.payload.gift||"🌹",sig.payload.gift==="🥚"?sig.from_username+" طقش عليك بيضة 🍳":sig.payload.gift==="💋"?sig.from_username+" بعتلك بوسة 💋":sig.from_username+" بعتلك "+(sig.payload.gift||"🌹"));return;}
+    if(sig.type==="dm"&&sig.payload.text){var box=overlay.querySelector("#domDmMsgs");
+      if(box){box.innerHTML+='<div><b>'+esc(sig.from_username)+' ← انت:</b> '+esc(sig.payload.text)+'</div>';box.scrollTop=box.scrollHeight;}
+      var pn=overlay.querySelector("#domPanel");if(pn)pn.style.display="";return;}
+    if(sig.type==="photo"&&sig.payload.photo){if(!window.__domPhotos)window.__domPhotos={};window.__domPhotos[sig.from_username]=sig.payload.photo;
+      overlay.querySelectorAll("[data-davatar]").forEach(function(a){if(a.getAttribute("data-davatar")===sig.from_username)a.innerHTML='<img src="'+sig.payload.photo+'" style="width:100%;height:100%;object-fit:cover">';});return;}
+    if(!voice.on)return;var from=sig.from_username;
+    if(sig.type==="hello"){var pc=voicePeer(from);pc.createOffer().then(function(o){return pc.setLocalDescription(o)}).then(function(){voiceSend("offer",from,{sdp:pc.localDescription})}).catch(function(){});}
+    else if(sig.type==="offer"){var pc2=voicePeer(from);pc2.setRemoteDescription(new RTCSessionDescription(sig.payload.sdp)).then(function(){return pc2.createAnswer()}).then(function(a){return pc2.setLocalDescription(a)}).then(function(){voiceSend("answer",from,{sdp:pc2.localDescription})}).catch(function(){});}
+    else if(sig.type==="answer"){var pc3=voice.peers[from];if(pc3)pc3.setRemoteDescription(new RTCSessionDescription(sig.payload.sdp)).catch(function(){});}
+    else if(sig.type==="ice"){var pc4=voice.peers[from];if(pc4&&sig.payload.candidate)pc4.addIceCandidate(new RTCIceCandidate(sig.payload.candidate)).catch(function(){});}
+    else if(sig.type==="bye"){if(voice.peers[from]){voice.peers[from].close();delete voice.peers[from];}voiceInfo(from+" قفل المايك");}
+  }
+  function voicePoll(){if(!room)return;api("/api/games/domino/rooms/"+room.code+"/voice?since="+voice.lastId).then(function(d){voice.lastId=d.lastId;(d.signals||[]).forEach(voiceHandle)}).catch(function(){});}
+  function voiceToggle(video){
+    var btn=overlay.querySelector("#domMic"),cam=overlay.querySelector("#domCam");
+    if(voice.on){voice.on=false;voiceSend("bye",null,{});
+      Object.keys(voice.peers).forEach(function(k){voice.peers[k].close()});voice.peers={};
+      if(voice.stream)voice.stream.getTracks().forEach(function(t){t.stop()});voice.stream=null;
+      btn.textContent="🎙️ صوت بس";cam.textContent="📹 كاميرا مباشر";
+      overlay.querySelector("#domVideos").innerHTML="";voiceInfo("المايك والكاميرا مقفولين");return;}
+    if(!room){alert("ادخل غرفة الأول");return;}
+    navigator.mediaDevices.getUserMedia(video?{audio:true,video:{facingMode:"user",width:{ideal:480},height:{ideal:480}}}:{audio:true}).then(function(stream){
+      voice.stream=stream;voice.on=true;voice.lastId=0;
+      btn.textContent="🔇 اقفل المايك";cam.textContent=video?"📹 الكاميرا شغالة — اقفل":"📹 كاميرا مباشر";
+      if(video){var box=overlay.querySelector("#domVideos");
+        if(box&&!document.getElementById("dom-video-me")){var wrap=document.createElement("div");wrap.style.cssText="text-align:center";
+          wrap.innerHTML='<video id="dom-video-me" autoplay playsinline muted style="width:130px;height:130px;object-fit:cover;border-radius:18px;border:3px solid #22c55e;background:#000"></video><div style="font-size:13px;font-weight:800">انت 📹</div>';
+          box.appendChild(wrap);var mv=wrap.querySelector("video");mv.srcObject=stream;mv.play().catch(function(){});}}
+      voiceInfo(video?"📹 كاميرتك شغالة مباشر…":"🎙️ مايكك شغال…");
+      voiceSend("hello",null,{});voicePoll();
+    }).catch(function(){alert("لازم توافق على إذن المايك والكاميرا")});
+  }
+  function startPoll(){stopPoll();pollTimer=setInterval(function(){if(!room||overlay.style.display==="none")return;
+    api("/api/games/domino/rooms/"+room.code).then(applyRoom).catch(function(){});voicePoll();},2000);}
+  function stopPoll(){if(pollTimer){clearInterval(pollTimer);pollTimer=null}}
+  function open(){
+    if(!overlay){
+      overlay=document.createElement("div");
+      overlay.style.cssText="position:fixed;inset:0;z-index:100001;background:linear-gradient(180deg,#052e22,#0b463c);overflow:auto;padding:6px;color:#fff";
+      overlay.innerHTML='<div style="max-width:min(98vw,640px);margin:0 auto">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">🁢 دومينو قمرزونا</h2>'+
+      '<button id="domClose" style="background:#fff;color:#052e22;border:0;border-radius:999px;padding:9px 18px;font-weight:900">✕ إغلاق</button></div>'+
+      '<button id="domPanelBtn" title="الغرفة والمايك" style="position:fixed;left:14px;top:70px;z-index:100003;width:58px;height:58px;border-radius:50%;border:3px solid #facc15;background:linear-gradient(145deg,#059669,#052e22);color:#fff;font-size:26px;box-shadow:0 10px 26px rgba(0,0,0,.55);touch-action:none;cursor:grab">👥</button>'+
+      '<div style="position:fixed;bottom:120px;left:10px;z-index:100005;display:flex;flex-direction:column;gap:10px">'+'<button id="domMicOut" style="background:#7c3aed;color:#fff;border:3px solid #fff;border-radius:50%;width:60px;height:60px;font-size:26px;box-shadow:0 10px 26px rgba(0,0,0,.55)">🎙️</button>'+'<button id="domCamOut" style="background:#dc2626;color:#fff;border:3px solid #fff;border-radius:50%;width:60px;height:60px;font-size:26px;box-shadow:0 10px 26px rgba(0,0,0,.55)">📹</button></div>'+'<div id="domPanel" style="display:none;position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:100002;width:min(92vw,420px);background:rgba(5,46,34,.97);border:2px solid #facc15;border-radius:20px;padding:14px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6)">'+
+      
+      '<button id="domCreate" style="background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:11px 20px;font-weight:900;margin:3px">👥 اعمل غرفة لصحابك</button>'+
+      '<button id="domRandom" style="background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:12px 24px;font-weight:900;margin:3px">🎲 صديق عشوائي</button>'+
+      '<input id="domCode" placeholder="كود الغرفة" maxlength="8" style="padding:11px;border-radius:999px;border:0;text-align:center;font-weight:800;width:120px;text-transform:uppercase">'+
+      '<button id="domSpectate" style="display:none;background:#0ea5e9;color:#fff;border:0;border-radius:999px;padding:11px 20px;font-weight:900;margin:3px">👀 ادخل متفرج</button>'+'<button id="domJoin" style="background:#fff;color:#052e22;border:0;border-radius:999px;padding:11px 20px;font-weight:900;margin:3px">دخول عضو ✅</button>'+
+      '<div id="domRoomInfo" style="margin-top:8px;line-height:1.7"></div>'+
+      '<button id="domMic" style="display:none;background:#7c3aed;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:900;margin:8px 3px 0">🎙️ صوت بس</button>'+
+      '<button id="domCam" style="display:none;background:#dc2626;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:900;margin:8px 3px 0">📹 كاميرا مباشر</button>'+
+      '<div id="domVideos"></div>'+
+      '<div id="domVoiceInfo" style="margin-top:6px;font-size:14px"></div>'+
+      '<div id="domFriends" style="margin-top:10px;font-size:14px"></div>'+
+      '<div style="display:none"><div>💬 محادثة خاصة</div>'+
+      '<div id="domDmMsgs" style="max-height:150px;overflow:auto;text-align:right;font-size:14px;line-height:1.7;margin-bottom:8px"></div>'+
+      '<input id="domDmInput" placeholder="اكتب رسالة خاصة…" maxlength="300" style="padding:11px;border-radius:999px;border:0;width:65%;font-weight:700"> '+
+      '<button id="domDmSend" style="background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:11px 18px;font-weight:900">إرسال</button></div>'+
+      '<div style="display:none"><div>📣 تشجيع المتفرجين</div>'+'<div id="domCheerMsgs" style="max-height:130px;overflow:auto;text-align:right;font-size:14px;line-height:1.7;margin-bottom:8px"></div>'+'<input id="domCheerInput" placeholder="شجع اللاعبين…" maxlength="200" style="padding:11px;border-radius:999px;border:0;width:65%;font-weight:700"> '+'<button id="domCheerSend" style="background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:11px 18px;font-weight:900">شجع 📣</button></div>'+'<button id="domStart" style="display:none;background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:12px 28px;font-weight:900;margin-top:8px">▶ ابدأ اللعبة</button></div>'+
+      '<div id="domOpp" style="text-align:center;margin-bottom:8px"></div>'+
+      '<div style="background:radial-gradient(circle at 50% 40%,#0e7a5f,#064e3b);border:9px solid #7c4a21;outline:3px solid #d9a441;border-radius:20px;min-height:300px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.6)"><div id="domChain" style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;min-height:260px"></div></div>'+
+      '<div id="domMsg" style="text-align:center;font-size:16px;margin:14px 0;min-height:48px"></div>'+
+      '<div style="text-align:center;font-weight:900;margin-bottom:6px">قطعك — المضيئة تقدر تلعبها</div>'+
+      '<div id="domHand" style="display:flex;flex-wrap:wrap;justify-content:center"></div>'+
+      '<div style="display:flex;gap:12px;justify-content:center;margin:14px 0 30px">'+
+      '<button id="domPass" style="display:none;background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:14px 30px;font-size:17px;font-weight:900">عدّي الدور</button>'+
+      '<button id="domAuto" style="display:none;background:#facc15;color:#111827;border:0;border-radius:999px;padding:14px 18px;font-weight:900">🤖 أوتوماتيك: شغال</button><button id="domAgain" style="background:#fff;color:#052e22;border:0;border-radius:999px;padding:14px 22px;font-weight:900">لعبة جديدة</button></div></div>';
+      document.body.appendChild(overlay);
+      overlay.appendChild(overlay.querySelector("#domVideos"));
+      overlay.querySelector("#domClose").onclick=function(){overlay.style.display="none";stopPoll();};
+      overlay.querySelector("#domCreate").onclick=function(){api("/api/games/domino/rooms","POST",{name:"رواد دومينو باي"}).then(function(d){applyRoom(d);startPoll()}).catch(function(e){alert("ما قدرناش نعمل غرفة: "+e.message)})};
+      overlay.querySelector("#domRandom").onclick=function(){api("/api/games/domino/rooms/random","POST",{}).then(function(d){applyRoom(d);startPoll();
+        overlay.querySelector("#domRoomInfo").insertAdjacentHTML("beforeend",d.status==="waiting"?"<br>⏳ مستني صديق عشوائي يدخل… أول ما يدخل اللعبة هتبدأ لوحدها.":"<br>🎉 لقيت صديق! اللعبة بدأت.");}).catch(function(e){alert(e.message)})};
+      overlay.querySelector("#domSpectate").onclick=function(){var code=overlay.querySelector("#domCode").value.trim().toUpperCase();if(!code){alert("اكتب كود الغرفة");return}
+        api("/api/games/domino/rooms/"+code+"/spectate","POST",{}).then(function(d){applyRoom(d);startPoll();alert("دخلت متفرج 👀 شجع من خانة التشجيع");}).catch(function(e){alert("ما قدرناش ندخل: "+e.message)})};
+      overlay.querySelector("#domJoin").onclick=function(){var code=overlay.querySelector("#domCode").value.trim().toUpperCase();if(!code){alert("اكتب كود الغرفة");return}
+        api("/api/games/domino/rooms/join","POST",{code:code}).then(function(d){applyRoom(d);startPoll()}).catch(function(e){alert("ما قدرناش ندخل: "+e.message)})};
+      overlay.querySelector("#domMic").onclick=function(){voiceToggle(false)};
+      overlay.querySelector("#domMicOut").onclick=function(){voiceToggle(false)};
+      overlay.querySelector("#domCamOut").onclick=function(){voiceToggle(!voice.on)};
+      overlay.querySelector("#domCam").onclick=function(){voiceToggle(!voice.on)};
+      overlay.querySelector("#domStart").onclick=function(){
+        if(room&&room.players&&room.players.length<2){stopPoll();overlay.querySelector("#domRoomInfo").innerHTML="بتلعب لوحدك ضد الكمبيوتر 🤖";overlay.querySelector("#domStart").style.display="none";newSolo();return;}
+        if(room)api("/api/games/domino/rooms/"+room.code+"/start","POST",{}).then(applyRoom).catch(function(e){alert(e.message)});};
+      overlay.querySelector("#domAgain").onclick=function(){room=null;stopPoll();overlay.querySelector("#domRoomInfo").innerHTML="";newSolo();};
+      overlay.querySelector("#domPass").onclick=function(){
+        if(room){api("/api/games/domino/rooms/"+room.code+"/pass","POST",{}).then(applyRoom).catch(function(e){alert(e.message)});return;}
+        state.passes++;if(state.passes>=state.active.length){blocked();return;}nextTurn();};
+      (function(){var pb=overlay.querySelector("#domPanelBtn"),pn=overlay.querySelector("#domPanel"),moved=false,sx,sy,ox,oy;
+        pb.addEventListener("pointerdown",function(e){moved=false;sx=e.clientX;sy=e.clientY;var r=pb.getBoundingClientRect();ox=r.left;oy=r.top;pb.setPointerCapture(e.pointerId)});
+        pb.addEventListener("pointermove",function(e){if(sx==null)return;var dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;if(moved){pb.style.left=Math.max(4,Math.min(innerWidth-62,ox+dx))+"px";pb.style.top=Math.max(4,Math.min(innerHeight-62,oy+dy))+"px"}});
+        pb.addEventListener("pointerup",function(){sx=null;if(!moved)pn.style.display=pn.style.display==="none"?"":"none"});})();
+    }
+    overlay.style.display="";
+    if(!room)newSolo();else{startPoll();render();}
+  }
+  var card=document.getElementById("card-domino");
+  if(card){var art=card.querySelector(".game-art");if(art)art.onclick=open;}
+})();
+</script>
+<script>
+(function(){
+  var API=(/qamarzuna-test-app-only/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
+  function api(path,method,body){return window.QamarzunaPi.signIn().then(function(){return fetch(API+path,{method:method||"GET",headers:{"Content-Type":"application/json",Authorization:"Bearer "+window.QamarzunaPi.apiToken()},body:body?JSON.stringify(body):undefined})}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error((d.error&&d.error.message)||("HTTP "+r.status));return d})})}
+  function esc(v){return String(v==null?"":v).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  var overlay,room=null,pollTimer=null,state=null;
+  var voice={on:false,stream:null,peers:{},lastId:0};
+
+  var PATH=[[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]];
+  var HOME=[[[7,1],[7,2],[7,3],[7,4],[7,5]],[[1,7],[2,7],[3,7],[4,7],[5,7]],[[7,13],[7,12],[7,11],[7,10],[7,9]],[[13,7],[12,7],[11,7],[10,7],[9,7]]];
+  var BASE=[[[1,1],[1,4],[4,1],[4,4]],[[1,10],[1,13],[4,10],[4,13]],[[10,10],[10,13],[13,10],[13,13]],[[10,1],[10,4],[13,1],[13,4]]];
+  var START=[0,13,26,39],SAFE={0:1,8:1,13:1,21:1,26:1,34:1,39:1,47:1};
+  var COLORS=["#e53935","#43a047","#f9a825","#1e88e5"];
+  var selectedCard=null;
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=a[i];a[i]=a[j];a[j]=x}return a}
+  function deckCards(){var d=[];for(var r=0;r<4;r++)for(var v=1;v<=13;v++)d.push(v);return shuffle(d)}
+  function newSolo(){
+    var deck=deckCards();
+    state={tokens:[[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1]],
+      hands:[deck.slice(0,5),deck.slice(5,10),deck.slice(10,15),deck.slice(15,20)],deck:deck.slice(20),
+      turn:0,ranks:[],over:false,event:"دورك! اختر كارت ثم كرة",active:[0,1,2,3]};
+    room=null;selectedCard=null;render();
+  }
+  function cardName(v){return v===1?"A":v===11?"J":v===12?"Q":v===13?"K":String(v)}
+  function canMove(p,t,card){
+    var v=state.tokens[p][t];
+    if(v>=56)return false;
+    if(v<0)return card===1||card===13;
+    return v+card<=56;
+  }
+  function myColor(){return room?room.myColor:0}
+  function playerName(c){if(room){var p=room.players.filter(function(x){return x.color===c})[0];if(p)return p.username}return c===0?"انت":"كمبيوتر "+c}
+  function showCelebration(name,rank){
+    var medals=["🏆","🥈","🥉","🎖️"];var c=document.createElement("div");
+    c.style.cssText="position:fixed;inset:0;z-index:100010;background:rgba(10,8,40,.72);display:flex;align-items:center;justify-content:center;padding:20px";
+    var conf="";var em=["🎉","🎊","⭐","🌹","✨"];
+    for(var i=0;i<36;i++)conf+='<span style="position:absolute;left:'+Math.random()*96+'%;top:-30px;font-size:'+(20+Math.random()*22)+'px;animation:jackConfetti '+(2.2+Math.random()*2)+'s linear '+(Math.random()*.8)+'s forwards">'+em[i%em.length]+'</span>';
+    c.innerHTML='<style>@keyframes jackConfetti{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}</style>'+conf+
+    '<div style="background:linear-gradient(160deg,#f59e0b,#facc15);color:#111827;border-radius:28px;padding:30px 34px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.6)"><div style="font-size:76px">'+medals[rank-1]+'</div><div style="font-size:30px;font-weight:900">'+esc(name)+'</div><div style="font-size:21px;font-weight:800">المركز '+(rank===1?"الأول":rank===2?"الثاني":rank===3?"الثالث":"الرابع")+' 🎉</div><button style="margin-top:18px;background:#111827;color:#facc15;border:0;border-radius:999px;padding:13px 36px;font-weight:900">تمام</button></div>';
+    document.body.appendChild(c);c.querySelector("button").onclick=function(){c.remove()};
+    setTimeout(function(){if(c.parentNode)c.remove()},6000);
+  }
+
+  function coord(p,t){
+    var v=state.tokens[p][t];
+    if(v<0)return BASE[p][t];
+    if(v>=56)return [7,7];
+    if(v>=51)return HOME[p][v-51];
+    return PATH[(START[p]+v)%52];
+  }
+  function buildBoard(){
+    var cells="";
+    for(var r=0;r<15;r++)for(var c=0;c<15;c++){
+      var bg="linear-gradient(145deg,#ffffff,#e8edf5)",label="";
+      var inYard=(r<6||r>8)&&(c<6||c>8);
+      if(inYard){var yc=COLORS[r<6?(c<6?0:1):(c>8?2:3)];bg="linear-gradient(150deg,"+yc+","+yc+"bb)";
+        var ir=r<6?r:r-9,ic=c<6?c:c-9;
+        if(ir>=1&&ir<=4&&ic>=1&&ic<=4)bg="linear-gradient(150deg,#ffffff,#eef2f7)";}
+      if(r===7&&c===7){bg="conic-gradient(from 45deg,#43a047 0 25%,#f9a825 0 50%,#1e88e5 0 75%,#e53935 0)";label="★";}
+      PATH.forEach(function(p,i){if(p[0]===r&&p[1]===c&&SAFE[i])label="🛡️";});
+      HOME.forEach(function(h,p){h.forEach(function(x){if(x[0]===r&&x[1]===c)bg="linear-gradient(145deg,"+COLORS[p]+","+COLORS[p]+"cc)";});});
+      START.forEach(function(st,p){if(PATH[st][0]===r&&PATH[st][1]===c){bg="linear-gradient(145deg,"+COLORS[p]+","+COLORS[p]+"cc)";label="🛡️";}});
+      cells+='<div style="background:'+bg+';border:1px solid rgba(100,116,139,.55);border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:12px">'+label+'</div>';
+    }
+    return cells;
+  }
+  function render(){
+    if(!overlay||!state)return;
+    var board=overlay.querySelector("#jackChain"),hand=overlay.querySelector("#jackHand"),msg=overlay.querySelector("#jackMsg"),opp=overlay.querySelector("#jackOpp");
+    board.style.cssText="position:relative;width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);direction:ltr";
+    board.innerHTML=buildBoard();
+    var mc=myColor();
+    var myTurn=state.turn===mc&&!state.over&&state.ranks.indexOf(mc)<0;
+    var card=selectedCard!==null?state.hands[mc][selectedCard]:null;
+    state.active.forEach(function(p){for(var t=0;t<4;t++){
+      var co=coord(p,t);var el=document.createElement("button");el.type="button";
+      var can=myTurn&&p===mc&&card!==null&&canMove(p,t,card);
+      el.style.cssText="position:absolute;width:6.4%;height:6.4%;border-radius:50%;border:3px solid #fff;padding:0;transform:translate(-50%,-50%);left:"+((co[1]+0.5)/15*100)+"%;top:"+((co[0]+0.5)/15*100)+"%;background:radial-gradient(circle at 32% 28%,#fff,"+COLORS[p]+" 45%,rgba(0,0,0,.55));box-shadow:0 5px 10px rgba(0,0,0,.5);z-index:10;cursor:"+(can?"pointer":"default")+";"+(can?"outline:3px dashed #facc15":"");
+      el.setAttribute("aria-label",playerName(p)+" كرة "+(t+1));
+      if(can)(function(tt){el.onclick=function(){playToken(tt)}})(t);
+      board.appendChild(el);
+    }});
+    opp.innerHTML=state.active.filter(function(c){return c!==mc}).map(function(c){
+      return '<span style="background:rgba(255,255,255,.14);border-radius:999px;padding:6px 12px;margin:2px;display:inline-block">'+esc(playerName(c))+' 🃏×'+state.hands[c].length+(state.ranks.indexOf(c)>=0?" 🏆"+(state.ranks.indexOf(c)+1):"")+'</span>';
+    }).join("");
+    hand.innerHTML=state.hands[mc].map(function(v,i){
+      var ok=myTurn&&state.tokens[mc].some(function(_,t){return canMove(mc,t,v)});
+      return '<button data-card="'+i+'" '+(myTurn?"":"disabled")+' style="background:linear-gradient(145deg,#fff,#e5e7eb);color:'+(v%2?"#dc2626":"#111827")+';border:'+(selectedCard===i?"4px solid #facc15":"2px solid #9ca3af")+';border-radius:12px;width:58px;height:82px;font-size:26px;font-weight:900;margin:4px;cursor:pointer;opacity:'+(ok?1:.55)+'">'+cardName(v)+'<div style="font-size:20px">♠</div></button>';
+    }).join("")||'<span>خلصت كروتك</span>';
+    hand.querySelectorAll("[data-card]").forEach(function(b){b.onclick=function(){autoOn=false;if(autoTimer)clearTimeout(autoTimer);selectedCard=Number(b.getAttribute("data-card"));render();}});
+    msg.innerHTML=esc(state.event||"")+(myTurn&&selectedCard===null?"<br>اختر كارت من تحت":"")+(myTurn&&selectedCard!==null?"<br>اضغط كرة مضيئة":"")+(state.over?"<br>🏁 المراكز: "+state.ranks.map(function(c,i){return (i+1)+"- "+esc(playerName(c))}).join(" • "):"");
+    overlay.querySelector("#jackPass").style.display=(myTurn&&!state.hands[mc].some(function(v){return state.tokens[mc].some(function(_,t){return canMove(mc,t,v)})}))?"":"none";scheduleAuto();
+  }
+  function finishCheck(p){
+    if(state.tokens[p].every(function(x){return x>=56})&&state.ranks.indexOf(p)<0){
+      state.ranks.push(p);showCelebration(playerName(p),state.ranks.length);
+      if(state.ranks.length>=state.active.length-1){
+        var last=state.active.filter(function(c){return state.ranks.indexOf(c)<0})[0];
+        if(last!==undefined)state.ranks.push(last);
+        state.over=true;state.event="خلصت اللعبة!";render();return true;
+      }
+      state.event=playerName(p)+" وصل بالمركز "+state.ranks.length+"! واللعب مكمل للباقيين.";
+    }
+    return false;
+  }
+  function drawCard(p){
+    if(!state.deck||!state.deck.length)state.deck=deckCards();
+    state.hands[p].push(state.deck.pop());
+  }
+  function nextTurn(){
+    if(state.over)return;
+    do{state.turn=(state.turn+1)%4}while(state.active.indexOf(state.turn)<0||state.ranks.indexOf(state.turn)>=0);
+    state.event="دور "+playerName(state.turn);selectedCard=null;render();
+    if(!room&&state.turn!==0)setTimeout(botTurn,850);
+  }
+  function applyMove(p,t,card){
+    var v=state.tokens[p][t];
+    var nv=v<0?0:v+card;
+    state.tokens[p][t]=nv;
+    if(nv<=50){
+      var abs=(START[p]+nv)%52;
+      if(!SAFE[abs])for(var q=0;q<4;q++)if(q!==p)for(var u=0;u<4;u++){
+        var w=state.tokens[q][u];
+        if(w>=0&&w<=50&&(START[q]+w)%52===abs)state.tokens[q][u]=-1;
+      }
+    }
+  }
+  function playToken(t){
+    if(selectedCard===null)return;
+    if(room){api("/api/games/jackaro/rooms/"+room.code+"/move","POST",{token:t,card:selectedCard}).then(function(d){selectedCard=null;applyRoom(d)}).catch(function(e){alert(e.message)});return;}
+    var card=state.hands[0][selectedCard];
+    if(!canMove(0,t,card))return;
+    state.hands[0].splice(selectedCard,1);selectedCard=null;
+    applyMove(0,t,card);drawCard(0);
+    if(finishCheck(0)){render();return;}
+    nextTurn();
+  }
+  function botTurn(){
+    if(state.over||room)return;
+    var p=state.turn,best=null;
+    state.hands[p].forEach(function(card,ci){for(var t=0;t<4;t++)if(canMove(p,t,card)){
+      var score=state.tokens[p][t]+card;if(state.tokens[p][t]<0)score+=30;
+      if(!best||score>best.score)best={ci:ci,t:t,card:card,score:score};}});
+    if(!best){state.hands[p].splice(0,1);drawCard(p);nextTurn();return;}
+    state.hands[p].splice(best.ci,1);applyMove(p,best.t,best.card);drawCard(p);
+    if(finishCheck(p)){render();return;}
+    nextTurn();
+  }
+  var autoOn=true,autoTimer=null,autoKey="";
+  function scheduleAuto(){
+    var b=overlay&&overlay.querySelector("#jackAuto");
+    if(b){b.textContent=autoOn?"🤖 أوتوماتيك: شغال — اضغط للإيقاف":"⏸️ الأوتوماتيك واقف — اضغط للتشغيل";
+      b.onclick=function(){autoOn=!autoOn;autoKey="";if(autoTimer)clearTimeout(autoTimer);render();};}
+    if(autoTimer)clearTimeout(autoTimer);
+    if(!autoOn||!state||state.over||state.turn!==myColor())return;
+    var key=(room?room.code:"solo")+"-"+state.turn+"-"+state.tokens.flat().join(",")+"-"+state.hands[myColor()].join(",");
+    if(key===autoKey)return;autoKey=key;
+    autoTimer=setTimeout(function(){
+      if(!autoOn||state.over||state.turn!==myColor())return;
+      var mc=myColor(),best=null;
+      state.hands[mc].forEach(function(card,ci){for(var t=0;t<4;t++)if(canMove(mc,t,card)){
+        var score=state.tokens[mc][t]+card;if(state.tokens[mc][t]<0)score+=30;
+        if(!best||score>best.score)best={ci:ci,t:t,score:score};}});
+      if(best){selectedCard=best.ci;playToken(best.t);}
+      else overlay.querySelector("#jackPass").click();
+    },10000);
+  }
+  function applyRoom(d){
+    var prevRanks=state&&state.ranks?state.ranks.length:0;
+    room=d;state=d.state;state.over=d.status==="finished";
+    var info=overlay.querySelector("#jackRoomInfo");
+    var dots=["🔴","🟢","🟡","🔵"];
+    info.innerHTML="<b style='font-size:19px'>"+esc((d.state&&d.state.name)||"رواد جاكارو باي")+"</b><br>كود الغرفة: <b style='font-size:24px;letter-spacing:3px'>"+esc(d.code)+"</b> "+
+    "<button id='jackCopy' style='background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:8px 16px;font-weight:900'>📋 انسخ الكود</button><br>"+
+    d.players.map(function(pl){
+      var photo=(window.__jackPhotos||{})[pl.username];
+      var avatar='<span data-davatar="'+esc(pl.username)+'" style="display:inline-flex;width:42px;height:42px;border-radius:50%;overflow:hidden;vertical-align:middle;align-items:center;justify-content:center;background:rgba(255,255,255,.2);border:2px solid #facc15;font-size:19px;margin-inline-end:6px">'+(photo?'<img src="'+photo+'" style="width:100%;height:100%;object-fit:cover">':'📷')+'</span>';
+      return '<span style="display:inline-block;background:rgba(255,255,255,.14);border-radius:999px;padding:5px 10px;margin:2px">'+avatar+dots[pl.color]+" "+esc(pl.username)+(pl.color===d.myColor?' (انت) <button data-dcamera="1" style="border:0;background:#facc15;border-radius:999px;padding:4px 10px;font-weight:900">📷 صورتك</button>':' <button data-dgift="'+esc(pl.username)+'" style="border:0;background:transparent;font-size:17px">🌹</button> <button data-dfriend="'+esc(pl.username)+'" style="border:0;background:#22c55e;color:#052e16;border-radius:999px;padding:4px 10px;font-weight:900">➕ صديق</button>')+
+      ' <small>📻 '+(101.1+pl.color*1.2).toFixed(1)+'</small></span>';
+    }).join("")+(d.status==="waiting"?(d.host?"<br>إرسال الكود لصحابك، ولما يدخلوا اضغط ابدأ.":"<br>مستني المضيف يبدأ…"):"");
+    overlay.querySelector("#jackStart").style.display=(d.host&&d.status==="waiting")?"":"none";
+    if(d.status==="playing"){var pn=overlay.querySelector("#jackPanel");if(pn)pn.style.display="none";}
+    var sb=overlay.querySelector("#jackStart");if(sb){sb.style.display=(d.host&&d.status==="waiting")?"block":"none";sb.style.margin="14px auto";sb.style.fontSize="22px";sb.style.padding="16px 42px";overlay.querySelector("#jackRoomInfo").insertAdjacentElement("afterend",sb);if(d.host&&d.status==="waiting"){var ready=d.players.length>=2;sb.disabled=!ready;sb.textContent=ready?"▶ ابدأ اللعبة":"⏳ منتظر دخول الأعضاء ("+d.players.length+"/4)";sb.style.opacity=ready?"1":".65";}}
+    ["#jackCreate","#jackRandom","#jackJoin","#jackSpectate","#jackCode","#jackRoomName"].forEach(function(sel){var el=overlay.querySelector(sel);if(el)el.style.display="none";});
+    var cp=overlay.querySelector("#jackCopy");
+    if(cp)cp.onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(d.code).then(function(){cp.textContent="✅ اتنسخ "+d.code});else prompt("انسخ الكود:",d.code)};
+    wirePanel(d);
+    render();
+    if(state.ranks&&state.ranks.length>prevRanks&&d.status!=="waiting"){
+      var c=state.ranks[state.ranks.length-1];showCelebration(playerName(c),state.ranks.length);
+    }
+  }
+  function wirePanel(d){
+    var cam=overlay.querySelector("[data-dcamera]");
+    if(cam)cam.onclick=function(){
+      var inp=document.createElement("input");inp.type="file";inp.accept="image/*";
+      inp.onchange=function(){var f=inp.files&&inp.files[0];if(!f)return;var img=new Image();
+        img.onload=function(){var cv=document.createElement("canvas");cv.width=240;cv.height=240;var side=Math.min(img.width,img.height);
+          cv.getContext("2d").drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,240,240);
+          var data=cv.toDataURL("image/jpeg",0.72);var me=d.players.filter(function(x){return x.color===d.myColor})[0];
+          if(!window.__jackPhotos)window.__jackPhotos={};
+          if(me){window.__jackPhotos[me.username]=data;overlay.querySelectorAll("[data-davatar]").forEach(function(a){if(a.getAttribute("data-davatar")===me.username)a.innerHTML='<img src="'+data+'" style="width:100%;height:100%;object-fit:cover">';});}
+          voiceSend("photo",null,{photo:data});};img.src=URL.createObjectURL(f);};
+      inp.click();
+    };
+    overlay.querySelectorAll("[data-dgift]").forEach(function(b){b.onclick=function(){
+      var gifts=["🌹","🎁","❤️","⭐","🌸"];var g=gifts[Math.floor(Math.random()*gifts.length)];
+      voiceSend("gift",b.getAttribute("data-dgift"),{gift:g});showGift(g,"بعت "+g+" لـ "+b.getAttribute("data-dgift"));};});
+    overlay.querySelectorAll("[data-dfriend]").forEach(function(b){b.onclick=function(){
+      var name=b.getAttribute("data-dfriend");var fr=[];
+      try{fr=JSON.parse(localStorage.getItem("qamarzunaFriends")||"[]")}catch(e){}
+      if(fr.indexOf(name)<0)fr.push(name);
+      try{localStorage.setItem("qamarzunaFriends",JSON.stringify(fr))}catch(e){}
+      b.textContent="✅ صديقك";renderFriends();voiceSend("dm",name,{text:"👋 أضفتك صديق عندي في قمرزونا"});};});
+    renderFriends();
+    var send=overlay.querySelector("#jackDmSend");
+    if(send)send.onclick=function(){
+      var inp=overlay.querySelector("#jackDmInput");var text=inp.value.trim();if(!text)return;
+      var others=d.players.filter(function(x){return x.color!==d.myColor});
+      if(!others.length){alert("لسه مفيش صاحب معاك في الغرفة");return;}
+      var to=others[0].username;var box=overlay.querySelector("#jackDmMsgs");
+      if(box){box.innerHTML+='<div><b>انت ← '+esc(to)+':</b> '+esc(text)+'</div>';box.scrollTop=box.scrollHeight;}
+      inp.value="";voiceSend("dm",to,{text:text});
+    };
+  }
+  function renderFriends(){
+    var box=overlay.querySelector("#jackFriends");if(!box)return;var fr=[];
+    try{fr=JSON.parse(localStorage.getItem("qamarzunaFriends")||"[]")}catch(e){}
+    box.innerHTML=fr.length?"👥 أصحابك: "+fr.map(function(n){return '<span style="background:rgba(255,255,255,.16);border-radius:999px;padding:4px 10px;margin:2px;display:inline-block">'+esc(n)+'</span>'}).join(""):"";
+  }
+  function showGift(g,text){
+    var layer=document.createElement("div");layer.style.cssText="position:fixed;inset:0;z-index:100012;pointer-events:none;overflow:hidden";
+    layer.innerHTML='<div style="position:absolute;left:50%;top:16%;transform:translateX(-50%);background:rgba(30,27,75,.92);color:#fff;padding:12px 22px;border-radius:999px;font-weight:900">'+esc(text)+'</div>';
+    for(var i=0;i<18;i++){var el=document.createElement("div");el.textContent=g;
+      el.style.cssText="position:absolute;bottom:-40px;left:"+(Math.random()*96)+"%;font-size:"+(26+Math.random()*26)+"px;transition:all "+(1.6+Math.random())+"s ease-out";
+      layer.appendChild(el);(function(e){requestAnimationFrame(function(){e.style.bottom=(55+Math.random()*40)+"%";e.style.opacity="0";});})(el);}
+    document.body.appendChild(layer);setTimeout(function(){layer.remove()},2800);
+  }
+  function voiceSend(type,to,payload){if(!room)return Promise.resolve();return api("/api/games/jackaro/rooms/"+room.code+"/voice","POST",{type:type,to:to||null,payload:payload||{}}).catch(function(){});}
+  function voiceInfo(t){var e=overlay.querySelector("#jackVoiceInfo");if(e)e.textContent=t;}
+  function voicePeer(name){
+    if(voice.peers[name])return voice.peers[name];
+    var pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"},{urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"},{urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"}]});
+    voice.peers[name]=pc;
+    if(voice.stream)voice.stream.getTracks().forEach(function(tr){pc.addTrack(tr,voice.stream)});
+    pc.onicecandidate=function(e){if(e.candidate)voiceSend("ice",name,{candidate:e.candidate})};
+    pc.ontrack=function(e){
+      var stream=e.streams[0];
+      if(stream.getVideoTracks().length){
+        var box=overlay.querySelector("#jackVideos");var v=document.getElementById("jack-video-"+name);
+        if(!v&&box){var wrap=document.createElement("div");wrap.style.cssText="text-align:center";
+          wrap.innerHTML='<video id="jack-video-'+name+'" autoplay playsinline style="width:130px;height:130px;object-fit:cover;border-radius:18px;border:3px solid #facc15;background:#000"></video><div style="font-size:13px;font-weight:800">'+esc(name)+'</div>';
+          box.appendChild(wrap);v=wrap.querySelector("video");}
+        if(v){v.srcObject=stream;v.play().catch(function(){});}
+      }
+      var a=document.getElementById("jack-audio-"+name);
+      if(!a){a=document.createElement("audio");a.id="jack-audio-"+name;a.autoplay=true;a.playsInline=true;document.body.appendChild(a);}
+      a.srcObject=stream;a.play().catch(function(){});voiceInfo("🎙️ الصوت شغال مع "+name);
+    };
+    return pc;
+  }
+  function voiceHandle(sig){
+    if(sig.type==="gift"){showGift(sig.payload.gift||"🌹",sig.from_username+" بعتلك "+(sig.payload.gift||"🌹"));return;}
+    if(sig.type==="dm"&&sig.payload.text){var box=overlay.querySelector("#jackDmMsgs");
+      if(box){box.innerHTML+='<div><b>'+esc(sig.from_username)+' ← انت:</b> '+esc(sig.payload.text)+'</div>';box.scrollTop=box.scrollHeight;}
+      var pn=overlay.querySelector("#jackPanel");if(pn)pn.style.display="";return;}
+    if(sig.type==="photo"&&sig.payload.photo){if(!window.__jackPhotos)window.__jackPhotos={};window.__jackPhotos[sig.from_username]=sig.payload.photo;
+      overlay.querySelectorAll("[data-davatar]").forEach(function(a){if(a.getAttribute("data-davatar")===sig.from_username)a.innerHTML='<img src="'+sig.payload.photo+'" style="width:100%;height:100%;object-fit:cover">';});return;}
+    if(!voice.on)return;var from=sig.from_username;
+    if(sig.type==="hello"){var pc=voicePeer(from);pc.createOffer().then(function(o){return pc.setLocalDescription(o)}).then(function(){voiceSend("offer",from,{sdp:pc.localDescription})}).catch(function(){});}
+    else if(sig.type==="offer"){var pc2=voicePeer(from);pc2.setRemoteDescription(new RTCSessionDescription(sig.payload.sdp)).then(function(){return pc2.createAnswer()}).then(function(a){return pc2.setLocalDescription(a)}).then(function(){voiceSend("answer",from,{sdp:pc2.localDescription})}).catch(function(){});}
+    else if(sig.type==="answer"){var pc3=voice.peers[from];if(pc3)pc3.setRemoteDescription(new RTCSessionDescription(sig.payload.sdp)).catch(function(){});}
+    else if(sig.type==="ice"){var pc4=voice.peers[from];if(pc4&&sig.payload.candidate)pc4.addIceCandidate(new RTCIceCandidate(sig.payload.candidate)).catch(function(){});}
+    else if(sig.type==="bye"){if(voice.peers[from]){voice.peers[from].close();delete voice.peers[from];}voiceInfo(from+" قفل المايك");}
+  }
+  function voicePoll(){if(!room)return;api("/api/games/jackaro/rooms/"+room.code+"/voice?since="+voice.lastId).then(function(d){voice.lastId=d.lastId;(d.signals||[]).forEach(voiceHandle)}).catch(function(){});}
+  function voiceToggle(video){
+    var btn=overlay.querySelector("#jackMic"),cam=overlay.querySelector("#jackCam");
+    if(voice.on){voice.on=false;voiceSend("bye",null,{});
+      Object.keys(voice.peers).forEach(function(k){voice.peers[k].close()});voice.peers={};
+      if(voice.stream)voice.stream.getTracks().forEach(function(t){t.stop()});voice.stream=null;
+      btn.textContent="🎙️ صوت بس";cam.textContent="📹 كاميرا مباشر";
+      overlay.querySelector("#jackVideos").innerHTML="";voiceInfo("المايك والكاميرا مقفولين");return;}
+    if(!room){alert("ادخل غرفة الأول");return;}
+    navigator.mediaDevices.getUserMedia(video?{audio:true,video:{facingMode:"user",width:{ideal:480},height:{ideal:480}}}:{audio:true}).then(function(stream){
+      voice.stream=stream;voice.on=true;voice.lastId=0;
+      btn.textContent="🔇 اقفل المايك";cam.textContent=video?"📹 الكاميرا شغالة — اقفل":"📹 كاميرا مباشر";
+      if(video){var box=overlay.querySelector("#jackVideos");
+        if(box&&!document.getElementById("jack-video-me")){var wrap=document.createElement("div");wrap.style.cssText="text-align:center";
+          wrap.innerHTML='<video id="jack-video-me" autoplay playsinline muted style="width:130px;height:130px;object-fit:cover;border-radius:18px;border:3px solid #22c55e;background:#000"></video><div style="font-size:13px;font-weight:800">انت 📹</div>';
+          box.appendChild(wrap);var mv=wrap.querySelector("video");mv.srcObject=stream;mv.play().catch(function(){});}}
+      voiceInfo(video?"📹 كاميرتك شغالة مباشر…":"🎙️ مايكك شغال…");
+      voiceSend("hello",null,{});voicePoll();
+    }).catch(function(){alert("لازم توافق على إذن المايك والكاميرا")});
+  }
+  function startPoll(){stopPoll();pollTimer=setInterval(function(){if(!room||overlay.style.display==="none")return;
+    api("/api/games/jackaro/rooms/"+room.code).then(applyRoom).catch(function(){});voicePoll();},2000);}
+  function stopPoll(){if(pollTimer){clearInterval(pollTimer);pollTimer=null}}
+  function open(){
+    if(!overlay){
+      overlay=document.createElement("div");
+      overlay.style.cssText="position:fixed;inset:0;z-index:100001;background:linear-gradient(180deg,#052e22,#0b463c);overflow:auto;padding:6px;color:#fff";
+      overlay.innerHTML='<div style="max-width:min(98vw,640px);margin:0 auto">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">🃏 جاكارو قمرزونا</h2>'+
+      '<button id="jackClose" style="background:#fff;color:#052e22;border:0;border-radius:999px;padding:9px 18px;font-weight:900">✕ إغلاق</button></div>'+
+      '<button id="jackPanelBtn" title="الغرفة والمايك" style="position:fixed;left:14px;top:70px;z-index:100003;width:58px;height:58px;border-radius:50%;border:3px solid #facc15;background:linear-gradient(145deg,#059669,#052e22);color:#fff;font-size:26px;box-shadow:0 10px 26px rgba(0,0,0,.55);touch-action:none;cursor:grab">👥</button>'+
+      '<div id="jackPanel" style="position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:100002;width:min(92vw,420px);background:rgba(5,46,34,.97);border:2px solid #facc15;border-radius:20px;padding:14px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6)">'+
+      
+      '<button id="jackCreate" style="background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:11px 20px;font-weight:900;margin:3px">👥 اعمل غرفة لصحابك</button>'+
+      '<button id="jackRanjack" style="background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:12px 24px;font-weight:900;margin:3px">🎲 صديق عشوائي</button>'+
+      '<input id="jackCode" placeholder="كود الغرفة" maxlength="8" style="padding:11px;border-radius:999px;border:0;text-align:center;font-weight:800;width:120px;text-transform:uppercase">'+
+      '<button id="jackJoin" style="background:#fff;color:#052e22;border:0;border-radius:999px;padding:11px 20px;font-weight:900;margin:3px">دخول عضو ✅</button>'+
+      '<div id="jackRoomInfo" style="margin-top:8px;line-height:1.7"></div>'+
+      '<button id="jackMic" style="display:none;background:#7c3aed;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:900;margin:8px 3px 0">🎙️ صوت بس</button>'+
+      '<button id="jackCam" style="display:none;background:#dc2626;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:900;margin:8px 3px 0">📹 كاميرا مباشر</button>'+
+      '<div id="jackVideos" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px"></div>'+
+      '<div id="jackVoiceInfo" style="margin-top:6px;font-size:14px"></div>'+
+      '<div id="jackFriends" style="margin-top:10px;font-size:14px"></div>'+
+      '<div style="margin-top:10px;background:rgba(255,255,255,.1);border-radius:16px;padding:10px"><div style="font-weight:900;margin-bottom:6px">💬 محادثة خاصة</div>'+
+      '<div id="jackDmMsgs" style="max-height:150px;overflow:auto;text-align:right;font-size:14px;line-height:1.7;margin-bottom:8px"></div>'+
+      '<input id="jackDmInput" placeholder="اكتب رسالة خاصة…" maxlength="300" style="padding:11px;border-radius:999px;border:0;width:65%;font-weight:700"> '+
+      '<button id="jackDmSend" style="background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:11px 18px;font-weight:900">إرسال</button></div>'+
+      '<button id="jackStart" style="display:none;background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:12px 28px;font-weight:900;margin-top:8px">▶ ابدأ اللعبة</button></div>'+
+      '<div id="jackOpp" style="text-align:center;margin-bottom:8px"></div>'+
+      '<div style="background:radial-gradient(circle at 50% 40%,#0e7a5f,#064e3b);border:9px solid #7c4a21;outline:3px solid #d9a441;border-radius:20px;min-height:300px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.6)"><div id="jackChain" style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;min-height:260px"></div></div>'+
+      '<div id="jackMsg" style="text-align:center;font-size:16px;margin:14px 0;min-height:48px"></div>'+
+      '<div style="text-align:center;font-weight:900;margin-bottom:6px">قطعك — المضيئة تقدر تلعبها</div>'+
+      '<div id="jackHand" style="display:flex;flex-wrap:wrap;justify-content:center"></div>'+
+      '<div style="display:flex;gap:12px;justify-content:center;margin:14px 0 30px">'+
+      '<button id="jackPass" style="display:none;background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:14px 30px;font-size:17px;font-weight:900">عدّي الدور</button>'+
+      '<button id="jackAuto" style="display:none;background:#facc15;color:#111827;border:0;border-radius:999px;padding:14px 18px;font-weight:900">🤖 أوتوماتيك: شغال</button><button id="jackAgain" style="background:#fff;color:#052e22;border:0;border-radius:999px;padding:14px 22px;font-weight:900">لعبة جديدة</button></div></div>';
+      document.body.appendChild(overlay);
+      overlay.querySelector("#jackClose").onclick=function(){overlay.style.display="none";stopPoll();};
+      overlay.querySelector("#jackCreate").onclick=function(){api("/api/games/jackaro/rooms","POST",{name:"رواد جاكارو باي"}).then(function(d){applyRoom(d);startPoll()}).catch(function(e){alert("ما قدرناش نعمل غرفة: "+e.message)})};
+      overlay.querySelector("#jackRanjack").onclick=function(){api("/api/games/jackaro/rooms/ranjack","POST",{}).then(function(d){applyRoom(d);startPoll();
+        overlay.querySelector("#jackRoomInfo").insertAdjacentHTML("beforeend",d.status==="waiting"?"<br>⏳ مستني صديق عشوائي يدخل… أول ما يدخل اللعبة هتبدأ لوحدها.":"<br>🎉 لقيت صديق! اللعبة بدأت.");}).catch(function(e){alert(e.message)})};
+      overlay.querySelector("#jackJoin").onclick=function(){var code=overlay.querySelector("#jackCode").value.trim().toUpperCase();if(!code){alert("اكتب كود الغرفة");return}
+        api("/api/games/jackaro/rooms/join","POST",{code:code}).then(function(d){applyRoom(d);startPoll()}).catch(function(e){alert("ما قدرناش ندخل: "+e.message)})};
+      overlay.querySelector("#jackMic").onclick=function(){voiceToggle(false)};
+      overlay.querySelector("#jackCam").onclick=function(){voiceToggle(!voice.on)};
+      overlay.querySelector("#jackStart").onclick=function(){
+        if(room&&room.players&&room.players.length<2){stopPoll();overlay.querySelector("#jackRoomInfo").innerHTML="بتلعب لوحدك ضد الكمبيوتر 🤖";overlay.querySelector("#jackStart").style.display="none";newSolo();return;}
+        if(room)api("/api/games/jackaro/rooms/"+room.code+"/start","POST",{}).then(applyRoom).catch(function(e){alert(e.message)});};
+      overlay.querySelector("#jackAgain").onclick=function(){room=null;stopPoll();overlay.querySelector("#jackRoomInfo").innerHTML="";newSolo();};
+      overlay.querySelector("#jackPass").onclick=function(){
+        if(room){api("/api/games/jackaro/rooms/"+room.code+"/pass","POST",{}).then(applyRoom).catch(function(e){alert(e.message)});return;}
+        if(state.hands[0].length)state.hands[0].splice(0,1);drawCard(0);nextTurn();};
+      (function(){var pb=overlay.querySelector("#jackPanelBtn"),pn=overlay.querySelector("#jackPanel"),moved=false,sx,sy,ox,oy;
+        pb.addEventListener("pointerdown",function(e){moved=false;sx=e.clientX;sy=e.clientY;var r=pb.getBoundingClientRect();ox=r.left;oy=r.top;pb.setPointerCapture(e.pointerId)});
+        pb.addEventListener("pointermove",function(e){if(sx==null)return;var dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;if(moved){pb.style.left=Math.max(4,Math.min(innerWidth-62,ox+dx))+"px";pb.style.top=Math.max(4,Math.min(innerHeight-62,oy+dy))+"px"}});
+        pb.addEventListener("pointerup",function(){sx=null;if(!moved)pn.style.display=pn.style.display==="none"?"":"none"});})();
+    }
+    overlay.style.display="";
+    if(!room)newSolo();else{startPoll();render();}
+  }
+  var card=document.getElementById("card-jackaro");
+  if(card){var art=card.querySelector(".game-art");if(art)art.onclick=open;}
+})();
+</script>
+<script>
+(function(){
+  var share=document.getElementById("shareFab"),support=document.getElementById("supportFab");
+  if(share)share.style.display="none";
+  if(support)support.style.display="none";
+  var link=/qamarzuna-test-app-only/.test(location.hostname)?"https://qamarzuna-test-app.abdoabdoh87.workers.dev/open.html":"https://qamarzuna5919.pinet.com";
+  var text="🌙 قمرزونا — عالمك للتسوق والخدمات على Pi Browser\nتسوق وخدمات وألعاب لودو ودومينو وجاكارو مع صحابك 🎲\n\n🎁 مكافآت QZC:\n📅 دخول يومي +10\n👀 تصفح +5 كل 10 دقائق\n📢 نشر إعلان +20\n⭐ تقييم +5\n👍 إعجاب +2\n🏆 فوز ألعاب: الأول +100 • التاني +60 • التالت +30\n\nادخل من الرابط:";
+  function openShare(){
+    var old=document.getElementById("shareMenu");if(old)old.remove();
+    var enc=encodeURIComponent(text+"\n"+link),encLink=encodeURIComponent(link),encText=encodeURIComponent(text);
+    var apps=[
+      ["<svg width='46' height='46' viewBox='0 0 48 48'><defs><linearGradient id='msgG' x1='0' y1='1' x2='1' y2='0'><stop offset='0' stop-color='#006AFF'/><stop offset='.55' stop-color='#A033FF'/><stop offset='1' stop-color='#FF5280'/></linearGradient></defs><path fill='url(#msgG)' d='M24 3C12.4 3 3 11.7 3 22.4c0 6.1 3 11.5 7.8 15V45l7.1-3.9c1.9.5 4 .8 6.1.8 11.6 0 21-8.7 21-19.5S35.6 3 24 3Z'/><path fill='#fff' d='m13 29.5 7.3-11.6 5.7 5.7 9.9-5.7-7.3 11.6-5.7-5.7Z'/></svg>","Messenger","fb-messenger://share?link="+encLink],
+      ["<svg width='46' height='46' viewBox='0 0 48 48'><circle cx='24' cy='24' r='22' fill='#25D366'/><path fill='#fff' d='M24 10a14 14 0 0 0-12 21.4L10.5 38l6.8-1.8A14 14 0 1 0 24 10Zm7.4 19.8c-.3.9-1.8 1.7-2.5 1.8-.6.1-1.4.2-4.4-1-3.7-1.5-6.1-5.3-6.3-5.6-.2-.3-1.5-2-1.5-3.8s.9-2.7 1.3-3c.3-.4.7-.5 1-.5h.7c.2 0 .5-.1.8.6l1.2 2.8c.1.2.2.5 0 .8l-.6.9c-.2.2-.4.5-.2.9.2.4 1 1.7 2.2 2.7 1.5 1.4 2.8 1.8 3.2 2 .4.2.6.2.9-.1l1.1-1.3c.3-.4.6-.3 1-.2l2.8 1.3c.4.2.7.3.8.5 0 .2 0 .9-.3 1.5Z'/></svg>","WhatsApp","whatsapp://send?text="+enc],
+      ["<svg width='46' height='46' viewBox='0 0 48 48'><circle cx='24' cy='24' r='22' fill='#229ED9'/><path fill='#fff' d='M36.5 14.5 29 36c-.5 2-1.7 2.5-3.5 1.6l-4.8-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.4-4.9 9-8.1c.4-.3-.1-.5-.6-.2L15.1 30.6 10.3 29c-1-.3-1.1-1 .2-1.5l18.8-7.3c.9-.3 1.6.2 1.3 1.5Z'/></svg>","Telegram","tg://msg_url?url="+encLink+"&text="+encText],
+      ["<svg width='46' height='46' viewBox='0 0 48 48'><circle cx='24' cy='24' r='22' fill='#1877F2'/><path fill='#fff' d='M31 38V26h4l.7-5H31v-3.2c0-1.4.4-2.4 2.5-2.4H36V11c-.5-.1-2-.2-3.8-.2-3.8 0-6.4 2.3-6.4 6.5V21h-4.3v5h4.3v12Z'/></svg>","Facebook","fb://share?u="+encLink],
+      ["<svg width='46' height='46' viewBox='0 0 48 48'><rect width='48' height='48' rx='11' fill='#000'/><path fill='#fff' d='M27.5 22.2 36.6 12h-2.2l-7.9 8.8L20.2 12H12l9.5 13.4L12 36h2.2l8.3-9.3 6.7 9.3H37Zm-2.9 3.3-1-1.4-7.9-11h3.4l6.4 8.9 1 1.4 8.3 11.5h-3.4Z'/></svg>","X","https://twitter.com/intent/tweet?text="+encText+"&url="+encLink],
+      ["<svg width='46' height='46' viewBox='0 0 48 48'><rect x='9' y='7' width='30' height='36' rx='5' fill='#fff' stroke='#64748b' stroke-width='3'/><rect x='17' y='3' width='14' height='9' rx='3' fill='#94a3b8'/><path stroke='#64748b' stroke-width='3' stroke-linecap='round' d='M16 21h16M16 28h16M16 35h10'/></svg>","نسخ الرابط","copy"]
+    ];
+    var m=document.createElement("div");m.id="shareMenu";
+    m.style.cssText="position:fixed;inset:0;z-index:100030;background:rgba(10,8,40,.65);display:flex;align-items:flex-end;justify-content:center";
+    m.innerHTML='<div style="background:#fff;color:#111827;width:100%;max-width:520px;border-radius:28px 28px 0 0;padding:22px;text-align:center"><div style="font-size:20px;font-weight:900;margin-bottom:16px">📤 شارك قمرزونا مع صحابك</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">'+
+      apps.map(function(a){return '<button data-shareapp="'+a[2]+'" style="background:#f3f4f6;border:0;border-radius:18px;padding:16px 4px;font-weight:900;cursor:pointer"><div style="font-size:34px">'+a[0]+'</div>'+a[1]+'</button>'}).join("")+
+      '</div><button id="shareClose" style="margin-top:16px;background:#111827;color:#fff;border:0;border-radius:999px;padding:12px 40px;font-weight:900">إغلاق</button></div>';
+    document.body.appendChild(m);
+    m.querySelector("#shareClose").onclick=function(){m.remove()};
+    m.onclick=function(e){if(e.target===m)m.remove()};
+    m.querySelectorAll("[data-shareapp]").forEach(function(b){b.onclick=function(){
+      var u=b.getAttribute("data-shareapp");
+      if(u==="copy"){
+        if(navigator.clipboard)navigator.clipboard.writeText(text+"\n"+link).then(function(){alert("✅ اتنسخ الرابط")});
+        else prompt("انسخ الرابط:",text+"\n"+link);
+        return;
+      }
+      location.href=u;
+    };});
+  }
+  window.openShare=openShare;
+  var panel=document.createElement("div");
+  panel.style.cssText="position:fixed;left:12px;bottom:84px;z-index:10001;display:none;flex-direction:column;gap:8px;align-items:flex-start";
+  var sh=document.createElement("button");sh.textContent="📤 مشاركة مع الأصدقاء";
+  sh.style.cssText="padding:12px 18px;border:0;border-radius:999px;background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;font-weight:900;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer";
+  sh.onclick=function(){panel.style.display="none";tg.textContent="🧰 أدوات";openShare();};
+  var su=document.createElement("button");su.textContent="🎧 الدعم";
+  su.style.cssText="padding:12px 18px;border:0;border-radius:999px;background:linear-gradient(135deg,#14b8a6,#f59e0b);color:#fff;font-weight:900;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer";
+  su.onclick=function(){panel.style.display="none";tg.textContent="🧰 أدوات";if(support)support.click();};
+  panel.appendChild(sh);panel.appendChild(su);
+  var tg=document.createElement("button");tg.textContent="🧰 أدوات";
+  tg.style.cssText="position:fixed;left:2px;bottom:22px;z-index:10002;padding:8px 10px;border:0;border-radius:14px;background:transparent;color:#fff;font-weight:900;font-size:12px;cursor:pointer";
+  tg.onclick=function(){var open=panel.style.display!=="flex";panel.style.display=open?"flex":"none";tg.textContent=open?"✕ إغلاق":"🧰 أدوات";};
+  document.body.appendChild(panel);document.body.appendChild(tg);
+})();
+</script>
+<script>
+(function(){
+  var b=document.createElement("button");b.textContent="🌙 محفظة QZC";
+  b.style.cssText="display:none;position:fixed;left:14px;bottom:190px;z-index:100010;background:linear-gradient(135deg,#facc15,#b45309);color:#451a03;border:2px solid #fff7cc;border-radius:999px;padding:12px 18px;font-weight:900;box-shadow:0 10px 30px rgba(0,0,0,.4)";
+  b.onclick=function(){
+    var old=document.getElementById("qzcWallet");if(old)old.remove();
+    var m=document.createElement("div");m.id="qzcWallet";
+    m.style.cssText="position:fixed;inset:0;z-index:100030;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:18px";
+    m.innerHTML='<div style="background:linear-gradient(160deg,#2e1065,#1e1b4b);border:2px solid #facc15;border-radius:28px;padding:26px;width:min(92vw,380px);text-align:center;color:#fff;box-shadow:0 30px 80px rgba(0,0,0,.7)">'+
+    '<div style="font-size:64px">🌙</div><div style="font-size:24px;font-weight:900">محفظة QZC</div>'+
+    '<div style="opacity:.85;margin:6px 0">نقاط قمرزونا الخاصة بيك</div>'+
+    '<div id="qzcBalance" style="font-size:42px;font-weight:900;color:#facc15;margin:14px 0">… QZC</div>'+
+    '<button disabled style="background:#475569;color:#e2e8f0;border:0;border-radius:999px;padding:14px 24px;font-weight:900;width:100%;opacity:.8">🔒 التحويل لمحفظة Pi — قريباً</button>'+
+    '<div style="font-size:13px;opacity:.8;margin-top:10px">فيما بعد: تحويل QZC لمحفظة Pi واستخدامها كتوكن في البيع والشراء</div>'+
+    '<button id="qzcClose" style="margin-top:16px;background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:12px 34px;font-weight:900">إغلاق</button></div>';
+    document.body.appendChild(m);
+    m.querySelector("#qzcClose").onclick=function(){m.remove()};
+    var base=(location.hostname.indexOf("test")>-1||location.hostname.indexOf("qamarzuna5009")>-1)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev";
+    window.QamarzunaPi.signIn().then(function(){
+      var tok=(window.QamarzunaPi&&window.QamarzunaPi.apiToken&&window.QamarzunaPi.apiToken())||"";
+      return fetch(base+"/api/qzc/wallet",{headers:tok?{Authorization:"Bearer "+tok}:{}});
+    }).then(function(r){return r.json()}).then(function(d){
+      var e=document.getElementById("qzcBalance");if(e)e.textContent=(d.qzc||0)+" QZC";
+    }).catch(function(){var e=document.getElementById("qzcBalance");if(e)e.textContent="سجل دخول Pi";});
+  };
+  document.body.appendChild(b);var nb=document.getElementById("qzcNavBtn");if(nb)nb.onclick=function(){b.click()};
+})();
+</script>
+<script>
+(function(){
+  var b=document.createElement("button");b.id="piProfileBtn";
+  b.style.cssText="position:fixed;top:12px;inset-inline-start:12px;z-index:100015;background:linear-gradient(135deg,#7c3aed,#4c1d95);color:#fff;border:2px solid #facc15;border-radius:999px;padding:10px 16px;font-weight:900;box-shadow:0 10px 30px rgba(0,0,0,.4)";
+  function refresh(){
+    var u=window.QamarzunaPi&&window.QamarzunaPi.getUser&&window.QamarzunaPi.getUser();
+    var au=window.QamarzunaPi&&window.QamarzunaPi.apiUser&&window.QamarzunaPi.apiUser();
+    var name=(au&&au.pi_username)||(u&&u.username);
+    b.textContent=name?("👤 "+name):"π تسجيل دخول بالباي";
+  }
+  b.onclick=function(){
+    var u=window.QamarzunaPi&&window.QamarzunaPi.getUser&&window.QamarzunaPi.getUser();
+    if(u){refresh();return;}
+    if(window.QamarzunaPi&&window.QamarzunaPi.signIn)window.QamarzunaPi.signIn(true).then(refresh).catch(refresh);
+  };
+  document.body.appendChild(b);refresh();setInterval(refresh,2000);
+})();
+</script>
+<!--QZ-DAILY--><script>(function(){function claim(kind,key,mins){try{var last=+localStorage.getItem(key)||0;if(Date.now()-last<mins*60000)return;localStorage.setItem(key,Date.now());var sess=(window.QamarzunaPi&&window.QamarzunaPi.apiToken&&window.QamarzunaPi.apiToken())||"";if(!sess){localStorage.removeItem(key);return;}var h=location.hostname;var api=(h.indexOf("qamarzuna-test-app")>=0||h.indexOf("qamarzuna5009")>=0)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev";fetch(api+"/api/qzc/daily",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+sess},body:JSON.stringify({kind:kind})}).then(function(r){return r.json()}).then(function(d){if(d&&d.points){var n=document.createElement("div");n.textContent="🌙 +"+d.points+" QZC مكافأة "+(kind==="login"?"دخول يومي":"تصفح")+" • رصيدك "+d.qzc;n.style.cssText="position:fixed;bottom:96px;left:50%;transform:translateX(-50%);z-index:999999;background:#065f46;color:#fff;padding:10px 16px;border-radius:999px;font-weight:900;box-shadow:0 12px 30px rgba(0,0,0,.45)";document.body.appendChild(n);setTimeout(function(){n.remove()},4500);}}).catch(function(){});}catch(e){}}
+    setTimeout(function(){claim("login","qzc_login_day",1440);},4000);
+    setInterval(function(){try{var d=new Date().toISOString().slice(0,10);var k="qzc_browse_count_"+d;var c=+localStorage.getItem(k)||0;if(c>=6)return;var last=+localStorage.getItem("qzc_browse")||0;if(Date.now()-last>=600000)localStorage.setItem(k,c+1);}catch(e){}claim("browse","qzc_browse",10);},60000);
+    })();</script><!--QZ-REWARDS-CENTER--><script>(function(){
+    var btn=document.createElement("button");btn.id="qzcRewardsBtn";btn.textContent="🎁 المكافآت";
+    btn.style.cssText="display:none;position:fixed;top:86px;right:12px;z-index:999998;background:linear-gradient(145deg,#f59e0b,#dc2626);color:#fff;border:3px solid #fff;border-radius:999px;padding:10px 16px;font-weight:900;box-shadow:0 12px 30px rgba(0,0,0,.45)";
+    document.body.appendChild(btn);
+    var box=document.createElement("div");box.id="qzcRewardsBox";
+    box.style.cssText="display:none;position:fixed;inset:0;z-index:999999;background:rgba(2,6,23,.72);padding:18px;box-sizing:border-box";
+    box.innerHTML='<div style="max-width:420px;margin:12vh auto;background:#1e1b4b;color:#fff;border:2px solid #facc15;border-radius:22px;padding:20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6)">'
+    +'<div style="font-size:26px;font-weight:900">🎁 مكافآت QZC</div>'
+    +'<div id="qzcBal" style="margin:12px 0;font-size:20px;font-weight:900">🌙 الرصيد: …</div>'
+    +'<div style="background:rgba(255,255,255,.08);border-radius:16px;padding:14px;margin:10px 0"><div style="font-weight:900">📅 دخول يومي +10 QZC</div><div id="qzcLoginTimer" style="margin:8px 0">…</div><button id="qzcLoginClaim" style="background:#059669;color:#fff;border:0;border-radius:999px;padding:10px 20px;font-weight:900">استلم</button></div>'
+    +'<div style="background:rgba(255,255,255,.08);border-radius:16px;padding:14px;margin:10px 0"><div style="font-weight:900">👀 تصفح +5 QZC</div><div id="qzcBrowseTimer" style="margin:8px 0">…</div><button id="qzcBrowseClaim" style="background:#2563eb;color:#fff;border:0;border-radius:999px;padding:10px 20px;font-weight:900">استلم</button></div>'
+    +'<button id="qzcRewardsClose" style="background:#fff;color:#111827;border:0;border-radius:999px;padding:10px 22px;font-weight:900;margin-top:8px">إغلاق ✕</button></div>';
+    document.body.appendChild(box);
+    function apiBase(){var h=location.hostname;return (h.indexOf("qamarzuna-test-app")>=0||h.indexOf("qamarzuna5009")>=0)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev";}
+    function tok(){return (window.QamarzunaPi&&window.QamarzunaPi.apiToken&&window.QamarzunaPi.apiToken())||"";}
+    function fmt(ms){if(ms<=0)return"جاهزة للاستلام ✅";var s2=Math.ceil(ms/1000),h=Math.floor(s2/3600),m=Math.floor(s2%3600/60),ss=s2%60;return "باقي "+h+":"+String(m).padStart(2,"0")+":"+String(ss).padStart(2,"0");}
+    function refresh(){
+      var lt=+localStorage.getItem("qzc_login_day")||0, bt=+localStorage.getItem("qzc_browse")||0;
+      var lLeft=lt+86400000-Date.now(), bLeft=bt+600000-Date.now();
+      document.getElementById("qzcLoginTimer").textContent=fmt(lLeft);
+      document.getElementById("qzcBrowseTimer").textContent=fmt(bLeft);
+      document.getElementById("qzcLoginClaim").disabled=lLeft>0;
+      document.getElementById("qzcBrowseClaim").disabled=bLeft>0;
+      document.getElementById("qzcLoginClaim").style.opacity=lLeft>0?.45:1;
+      document.getElementById("qzcBrowseClaim").style.opacity=bLeft>0?.45:1;
+      var t=tok(); if(t)fetch(apiBase()+"/api/qzc/wallet",{headers:{Authorization:"Bearer "+t}}).then(function(r){return r.json()}).then(function(d){document.getElementById("qzcBal").textContent="🌙 الرصيد: "+(d.qzc||0)+" QZC";}).catch(function(){});
+    }
+    function claim(kind,key){
+      window.QamarzunaPi.signIn().then(function(){var t=tok(); if(!t){alert("سجل دخول Pi الأول");return;}
+      fetch(apiBase()+"/api/qzc/daily",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify({kind:kind})})
+      .then(function(r){return r.json()}).then(function(d){if(d.points){localStorage.setItem(key,Date.now());alert("🌙 كسبت +"+d.points+" QZC\nرصيدك "+d.qzc);document.querySelectorAll("*").forEach(function(el){if(el.children.length===0&&/QZC/.test(el.textContent)&&/رصيد|المحفظة/.test(el.textContent))el.textContent="🌙 الرصيد: "+d.qzc+" QZC";});}refresh();}).catch(function(){alert("حصل خطأ، جرب تاني");});}).catch(function(){alert("سجل دخول Pi الأول");});
+    }
+    btn.onclick=function(){box.style.display="block";refresh();};
+    document.getElementById("qzcRewardsClose").onclick=function(){box.style.display="none";};
+    document.getElementById("qzcLoginClaim").onclick=function(){claim("login","qzc_login_day");};
+    document.getElementById("qzcBrowseClaim").onclick=function(){claim("browse","qzc_browse");};
+    setInterval(function(){if(box.style.display!=="none")refresh();var home=document.querySelector('.nav-btn[data-go="home"]');btn.style.display=(home&&home.classList.contains("on"))?"":"none";},500);
+    })();</script><!--QZ-ACTION-REWARDS--><script>(function(){
+    function base(){var h=location.hostname;return (h.indexOf("qamarzuna-test-app")>=0||h.indexOf("qamarzuna5009")>=0)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev";}
+    function award(action){
+      var tok=(window.QamarzunaPi&&window.QamarzunaPi.apiToken&&window.QamarzunaPi.apiToken())||"";if(!tok)return;
+      fetch(base()+"/api/qzc/action",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({action:action})})
+      .then(function(r){return r.json()}).then(function(d){if(d.points){var n=document.createElement("div");n.textContent="🌙 +"+d.points+" QZC • رصيدك "+d.qzc;n.style.cssText="position:fixed;bottom:96px;left:50%;transform:translateX(-50%);z-index:999999;background:#065f46;color:#fff;padding:10px 16px;border-radius:999px;font-weight:900;box-shadow:0 12px 30px rgba(0,0,0,.45)";document.body.appendChild(n);setTimeout(function(){n.remove()},4000);}}).catch(function(){});
+    }
+    document.addEventListener("click",function(e){
+      var el=e.target.closest("button,a");if(!el)return;var txt=(el.textContent||"").trim();
+      if(/انشر إعلان|نشر إعلان|إعلان خدمة|نشر الخدمة/.test(txt))setTimeout(function(){award("ad")},1500);
+      else if(/⭐|★|تقييم/.test(txt))award("rating");
+      else if(el.id!=="qzOwnerAdmin"&&/👍|❤️|إعجاب|أعجبني/.test(txt))award("like");
+    },true);
+    })();</script><!--QZ-GUIDE-REWARD--><script>(function(){
+    var btn=document.createElement("button");btn.id="qzcGuideBtn";btn.textContent="▶️ شرح التطبيق + مكافأة";
+    btn.style.cssText="display:none;position:fixed;bottom:210px;right:12px;z-index:999997;background:linear-gradient(145deg,#2563eb,#7c3aed);color:#fff;border:3px solid #fff;border-radius:999px;padding:10px 16px;font-weight:900;box-shadow:0 12px 30px rgba(0,0,0,.45)";
+    document.body.appendChild(btn);
+    var box=document.createElement("div");box.style.cssText="display:none;position:fixed;inset:0;z-index:999999;background:rgba(2,6,23,.82);padding:16px;box-sizing:border-box;overflow:auto";
+    box.innerHTML='<div style="max-width:460px;margin:4vh auto;background:#1e1b4b;color:#fff;border:2px solid #facc15;border-radius:22px;padding:18px;text-align:center">'
+    +'<div style="font-size:24px;font-weight:900">▶️ شرح قمرزونا للزوار</div>'
+    +'<div style="text-align:right;line-height:1.9;margin:14px 0">🌙 سجل دخول Pi من Pi Browser.<br>🛍️ مول Pi: تصفح الفئات وانشر إعلانك.<br>🔧 الخدمات: انشر خدمتك وتواصل بدون نشر رقمك.<br>🎲 الألعاب: اعمل غرفة وابعت الكود، صاحبك يكتب الكود ويضغط دخول عضو.<br>🎧 أثناء اللعب اضغط أيقونة السماعة واختار مايك أو كاميرا.<br>🎁 المكافآت: دخول يومي +10، تصفح +5، إعلان +20، تقييم +5، إعجاب +2، فوز ألعاب +100/+60/+30.</div>'
+    +'<div id="qzcGuideTimer" style="font-weight:900;margin:10px 0">شاهد الشرح 60 ثانية عشان تستلم +15 QZC</div>'
+    +'<button id="qzcGuideClaim" disabled style="background:#059669;color:#fff;border:0;border-radius:999px;padding:11px 22px;font-weight:900;opacity:.45">استلم مكافأة المشاهدة +15</button>'
+    +'<br><button id="qzcGuideClose" style="background:#fff;color:#111827;border:0;border-radius:999px;padding:10px 22px;font-weight:900;margin-top:12px">إغلاق ✕</button></div>';
+    document.body.appendChild(box);
+    var timer=null,left=60;
+    btn.onclick=function(){box.style.display="block";left=60;var c=document.getElementById("qzcGuideClaim");c.disabled=true;c.style.opacity=.45;
+      clearInterval(timer);timer=setInterval(function(){left--;document.getElementById("qzcGuideTimer").textContent=left>0?("باقي "+left+" ثانية لإكمال المشاهدة"):"كملت المشاهدة ✅ استلم مكافأتك";if(left<=0){clearInterval(timer);c.disabled=false;c.style.opacity=1;}},1000);};
+    document.getElementById("qzcGuideClose").onclick=function(){box.style.display="none";clearInterval(timer);};
+    document.getElementById("qzcGuideClaim").onclick=function(){
+      window.QamarzunaPi.signIn().then(function(){var tok=(window.QamarzunaPi&&window.QamarzunaPi.apiToken&&window.QamarzunaPi.apiToken())||"";if(!tok){alert("سجل دخول Pi الأول");return;}
+      var h=location.hostname;var base=(h.indexOf("qamarzuna-test-app")>=0||h.indexOf("qamarzuna5009")>=0)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev";
+      fetch(base+"/api/qzc/action",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({action:"guide"})})
+      .then(function(r){return r.json()}).then(function(d){alert(d.qzc!==undefined?("🌙 كسبت +"+d.points+" QZC\nرصيدك "+d.qzc):("خطأ: "+JSON.stringify(d)));box.style.display="none";}).catch(function(){alert("حصل خطأ، جرب تاني");});}).catch(function(){alert("سجل دخول Pi الأول");});
+    };
+    setInterval(function(){var home=document.querySelector('.nav-btn[data-go="home"]');btn.style.display=(home&&home.classList.contains("on"))?"":"none";},500);
+    })();</script><script>
+(function(){
+ if(document.getElementById("qzVideoHome"))return;
+ var d=document.createElement("div");d.id="qzVideoHome";
+ d.style.cssText="position:relative;z-index:5;margin:86px 14px 14px;padding:18px;border-radius:26px;background:linear-gradient(160deg,rgba(76,29,149,.72),rgba(18,8,46,.92));border:1.5px solid rgba(250,204,21,.55);box-shadow:0 14px 44px rgba(0,0,0,.55);color:#fff;font-family:inherit";
+ d.innerHTML='<div style="font-size:15px;opacity:.85">Qamarzuna 🌙 قمرزونا</div>'+
+ '<div style="font-size:26px;font-weight:900;color:#fde68a;margin:4px 0">'+(new Date().getHours()<12?'صباح الخير ☀️':'مساء الخير 🌙')+' 👋</div>'+
+ '<div style="opacity:.85;font-size:14px">أهلاً بيك في عالمك للتسوق والخدمات</div>'+
+ '<div style="margin-top:14px;padding:16px;border-radius:20px;background:linear-gradient(135deg,#4c1d95,#1e1b4b);border:1px solid rgba(250,204,21,.6);display:flex;justify-content:space-between;align-items:center">'+
+ '<div><div style="font-size:13px;opacity:.85">رصيد المحفظة</div><div id="qzHomeBal" style="font-size:26px;font-weight:900;color:#facc15">… QZC</div></div>'+
+ '<img src="data:image/jpeg;base64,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" style="width:84px;height:84px;border-radius:50%;object-fit:cover;border:2px solid #facc15;box-shadow:0 0 24px rgba(250,204,21,.55)" alt="QZC"></div>'+
+ '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px">'+
+ '<button data-qzgo="services" style="padding:20px;border-radius:20px;border:1px solid rgba(250,204,21,.45);background:rgba(46,16,101,.85);color:#fff;font-size:18px;font-weight:900">🛠️<br>الخدمات</button>'+
+ '<button data-qzgo="mall" style="padding:20px;border-radius:20px;border:1px solid rgba(250,204,21,.45);background:rgba(46,16,101,.85);color:#fff;font-size:18px;font-weight:900">🛍️<br>مول Pi</button>'+
+ '<button data-qzgo="games" style="padding:20px;border-radius:20px;border:1px solid rgba(250,204,21,.45);background:rgba(46,16,101,.85);color:#fff;font-size:18px;font-weight:900">🎮<br>الألعاب</button>'+
+ '<button id="qzRewardsTile" style="padding:20px;border-radius:20px;border:1px solid rgba(250,204,21,.45);background:linear-gradient(145deg,rgba(245,158,11,.85),rgba(220,38,38,.85));color:#fff;font-size:18px;font-weight:900">🎁<br>المكافآت</button>'+
+  '<button data-qzgo="wallet" style="padding:20px;border-radius:20px;border:2px solid #facc15;background:rgba(76,29,149,.95);color:#fde68a;font-size:18px;font-weight:900;box-shadow:0 0 22px rgba(250,204,21,.45)">👛<br>المحفظة</button></div>';
+ document.body.insertBefore(d,document.body.firstChild);
+ function show(){var home=document.querySelector('[data-nav="home"],.nav-home');var active=document.querySelector('.active,[aria-current="page"]');d.style.display="block";}
+ d.querySelectorAll("[data-qzgo]").forEach(function(b){b.onclick=function(){
+   var map={services:"الخدمات",mall:"مول Pi",games:"الألعاب",wallet:"المحفظة"};
+   var label=map[b.getAttribute("data-qzgo")];
+   var btns=document.querySelectorAll("button");for(var i=0;i<btns.length;i++){if(btns[i]!==b&&btns[i].textContent.indexOf(label)>-1&&btns[i].getBoundingClientRect().bottom>innerHeight-140){btns[i].click();break;}}
+   d.style.display=b.getAttribute("data-qzgo")==="wallet"?"block":"none";
+ };});
+ setInterval(function(){
+   var navBtns=[].slice.call(document.querySelectorAll("button")).filter(function(x){return x.getBoundingClientRect().bottom>innerHeight-140});
+   var homeActive=navBtns.some(function(x){return x.textContent.indexOf("الرئيسية")>-1&&(x.className.indexOf("active")>-1||getComputedStyle(x).color==="rgb(45, 212, 191)")});
+   if(homeActive)d.style.display="block";
+ },1200);
+ if(window.QamarzunaPi&&window.QamarzunaPi.signIn){window.QamarzunaPi.signIn().then(function(){
+   var tok=window.QamarzunaPi.apiToken&&window.QamarzunaPi.apiToken();
+   var base=(location.hostname.indexOf("test")>-1||location.hostname.indexOf("qamarzuna5009")>-1)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev";
+   return fetch(base+"/api/qzc/wallet",{headers:tok?{Authorization:"Bearer "+tok}:{}});
+ }).then(function(r){return r.json()}).then(function(x){var e=document.getElementById("qzHomeBal");if(e)e.textContent=(x.qzc||0)+" QZC";}).catch(function(){});}
+})();
+</script><style>@keyframes qzTicker{from{transform:translateX(100%)}to{transform:translateX(-100%)}}</style>
+<script>
+(function(){
+ if(document.getElementById("qzTicker"))return;
+ var bar=document.createElement("div");bar.id="qzTicker";
+ bar.style.cssText="position:fixed;top:0;left:0;right:0;z-index:999996;height:38px;overflow:hidden;background:linear-gradient(90deg,#4c1d95,#7c3aed,#4c1d95);border-bottom:2px solid #facc15;color:#fde68a;font-weight:900;display:flex;align-items:center";
+ var inner=document.createElement("div");inner.id="qzTickerText";
+ inner.style.cssText="white-space:nowrap;animation:qzTicker 70s linear infinite;padding-left:20px";
+ var def="🌙 أهلاً وسهلاً بضيوف قمرزونا الكرام — إدارة قمرزونا ترحب بكم في عالمكم للتسوق والخدمات والألعاب 🎲 اكسبوا QZC من الدخول اليومي والتصفح ونشر الإعلانات والفوز بالألعاب 🏆 &nbsp;•&nbsp; 🌙 Welcome to Qamarzuna — Management welcomes our guests to your world of shopping, services and games 🎲 Earn QZC from daily login, browsing, posting ads and winning games 🏆";
+ inner.innerHTML=localStorage.getItem("qzTickerMsg")||def;
+ bar.appendChild(inner);document.body.appendChild(bar);
+ document.body.style.paddingTop="38px";
+ window.qzAnnounce=function(msg){inner.innerHTML=msg+" &nbsp;•&nbsp; "+def;};
+ bar.ondblclick=function(){var m=prompt("اكتب إعلان الشريط:",inner.textContent);if(m){localStorage.setItem("qzTickerMsg",m);inner.innerHTML=m;}};
+})();
+</script><script>
+(function(){
+ function owner(){try{var u=(window.QamarzunaPi&&window.QamarzunaPi.apiUser&&window.QamarzunaPi.apiUser())||JSON.parse(localStorage.getItem("qamarzuna_user")||"null");return u&&(u.pi_username==="abdh212"||u.username==="abdh212"||u.role==="admin");}catch(e){return false}}
+ function add(){
+  if(!owner()||document.getElementById("qzOwnerAdmin"))return;
+  var b=document.createElement("button");b.id="qzOwnerAdmin";b.textContent="👑 إدارة صاحب التطبيق";
+  b.style.cssText="position:fixed;top:44px;left:12px;z-index:999998;background:linear-gradient(135deg,#facc15,#f59e0b);color:#1e1b4b;border:2px solid #fff;border-radius:999px;padding:9px 16px;font-weight:900;box-shadow:0 10px 26px rgba(0,0,0,.5)";
+  b.onclick=function(){
+    var panel=document.getElementById("adminPanel");
+    if(panel){panel.hidden=false;panel.style.display="block";
+      if(!document.getElementById("qzTickerEdit")){
+        var eb=document.createElement("button");eb.id="qzTickerEdit";eb.textContent="📢 اكتب إعلان الشريط المتحرك";
+        eb.style.cssText="width:100%;margin:10px 0;background:linear-gradient(135deg,#facc15,#f59e0b);color:#1e1b4b;border:0;border-radius:999px;padding:12px;font-weight:900";
+        eb.onclick=function(){var m=prompt("اكتب إعلان الشريط المتحرك:");if(m){localStorage.setItem("qzTickerMsg",m);var t=document.getElementById("qzTickerText");if(t)t.innerHTML=m;window.QamarzunaPi.signIn().then(function(){return fetch("https://qamarzuna-api-prod.abdoabdoh87.workers.dev/api/ticker",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+window.QamarzunaPi.apiToken()},body:JSON.stringify({text:m})})}).then(function(){alert("✅ اتنشر إعلانك في الشريط عند الكل")});}};
+        panel.insertBefore(eb,panel.firstChild);
+      }
+      var r=document.getElementById("adminRefresh");if(r)r.click();
+      panel.scrollIntoView({behavior:"smooth"});
+    }
+  };
+  document.body.appendChild(b);
+ }
+ setInterval(add,1500);add();
+ var bar=document.getElementById("qzTicker");
+ if(bar)bar.ondblclick=function(){if(owner())document.getElementById("qzOwnerAdmin").click();};
+})();
+</script><script>setInterval(function(){document.querySelectorAll("button,div,span").forEach(function(e){if(e.children.length===0&&/abdh212/.test(e.textContent)&&e.getBoundingClientRect().top<220){var p=e.closest("button")||e;p.style.display="none";}});},1000);</script><script>
+setInterval(function(){var t=document.getElementById("qzRewardsTile");if(t&&!t.onclick)t.onclick=function(){var b=document.getElementById("qzcRewardsBtn");if(b)b.click();};},800);
+(function(){
+ var v=document.querySelector('video[src="qamarzuna-en.mp4"]');if(!v)return;
+ var c=document.createElement("div");c.id="qzVideoCounter";
+ c.style.cssText="position:absolute;top:10px;left:10px;background:rgba(18,8,46,.85);color:#fde68a;border:1px solid #facc15;border-radius:999px;padding:6px 12px;font-weight:900;font-size:13px";
+ c.textContent=localStorage.getItem("qzGuideClaimed")?"✅ استلمت مكافأة الشرح":"🎁 +15 QZC • شاهد الفيديو للنهاية";
+ v.parentElement.style.position="relative";v.parentElement.appendChild(c);
+ var watched=+localStorage.getItem("qzVideoWatched")||0,last=0;
+ v.addEventListener("timeupdate",function(){
+   if(v.currentTime>last&&v.currentTime-last<2){watched+=v.currentTime-last;localStorage.setItem("qzVideoWatched",watched);}
+   last=v.currentTime;
+   var left=Math.max(0,Math.floor((v.duration||108)-watched));
+   c.textContent=left>0?("🎁 +15 QZC • باقي "+left+" ثانية"):"🎁 كملت المشاهدة ✅ اضغط هنا لاستلام +15";
+   if(left<=0)c.style.cursor="pointer";
+ });
+ c.onclick=function(){if(localStorage.getItem("qzGuideClaimed"))return;if(watched<((v.duration||108)-2))return;c.textContent="⏳ جارٍ الاستلام…";
+   window.QamarzunaPi.signIn().then(function(){var tok=(window.QamarzunaPi&&window.QamarzunaPi.apiToken&&window.QamarzunaPi.apiToken())||"";
+   var h=location.hostname;var base=(h.indexOf("qamarzuna-test-app")>=0||h.indexOf("qamarzuna5009")>=0)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev";
+   return fetch(base+"/api/qzc/action",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({action:"guide"})});})
+   .then(function(r){return r.json()}).then(function(d){if(d.qzc!==undefined)localStorage.setItem("qzGuideClaimed","1");c.textContent=d.qzc!==undefined?("✅ كسبت +"+d.points+" QZC • رصيدك "+d.qzc):"حصل خطأ، جرب تاني";})
+   .catch(function(){c.textContent="حصل خطأ، جرب تاني";});};
+})();
+</script><script>setInterval(function(){document.querySelectorAll("button").forEach(function(b){var t=b.textContent.trim();if((t.indexOf("المكافآت")>=0||t.indexOf("شرح التطبيق")>=0)&&b.id!=="qzRewardsTile"&&getComputedStyle(b).position==="fixed")b.style.display="none";});},700);</script><script>
+(function(){
+ var nav=document.getElementById("qzToolsNav");
+ if(nav)nav.onclick=function(){
+   var panels=[];
+   document.querySelectorAll("button").forEach(function(b){
+     if(b.textContent.indexOf("مشاركة مع الأصدقاء")>=0||b.textContent.indexOf("الدعم")>=0)panels.push(b.parentElement);
+   });
+   panels.forEach(function(pn){var open=pn.style.display==="flex";pn.dataset.qzOpen=open?"":"1";pn.style.display=open?"none":"flex";});
+ };
+ setInterval(function(){document.querySelectorAll("button").forEach(function(b){
+   if(b.textContent.indexOf("أدوات")>=0&&b.id!=="qzToolsNav"&&getComputedStyle(b).position==="fixed")b.style.opacity="0";
+ });},700);
+})();
+</script><script>setInterval(function(){var h=document.getElementById("qzVideoHome");var home=document.querySelector('.nav-btn[data-go="home"]');if(h)h.style.display=(home&&home.classList.contains("on"))?"":"none";},500);</script><script>
+(function(){
+ // remove duplicate floating tools panels/buttons, keep nav tools only
+ setInterval(function(){
+   document.querySelectorAll("button").forEach(function(b){
+     var t=b.textContent;
+     if((t.indexOf("مشاركة مع الأصدقاء")>=0||t.trim()==="🎧 الدعم")&&!b.closest("#qzToolsMenu")){
+       var pn=b.parentElement; if(pn&&pn!==document.body)pn.remove(); else b.remove();
+     }
+     if(t.indexOf("أدوات")>=0&&b.id!=="qzToolsNav"&&getComputedStyle(b).position==="fixed")b.remove();
+   });
+ },800);
+ var nav=document.getElementById("qzToolsNav");
+ if(nav)nav.onclick=function(){
+   var old=document.getElementById("qzToolsMenu");
+   if(old){old.remove();return;}
+   var m=document.createElement("div");m.id="qzToolsMenu";m.dataset.qzOpen="1";
+   m.style.cssText="position:fixed;left:12px;bottom:84px;z-index:10003;display:flex;flex-direction:column;gap:8px";
+   m.innerHTML='<button data-qzkeep="1" style="padding:12px 18px;border:0;border-radius:999px;background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;font-weight:900">📤 مشاركة مع الأصدقاء</button><button data-qzkeep="1" style="padding:12px 18px;border:0;border-radius:999px;background:linear-gradient(135deg,#14b8a6,#f59e0b);color:#fff;font-weight:900">🎧 الدعم</button><button data-qzkeep="1" style="padding:12px 18px;border:0;border-radius:999px;background:linear-gradient(135deg,#6d28d9,#2563eb);color:#fff;font-weight:900">👥 عدد المستخدمين والتقييم</button><button style="padding:10px 18px;border:0;border-radius:999px;background:#111827;color:#fff;font-weight:900">✕ إغلاق</button>';
+   m.children[0].dataset.qzKeep="1";m.children[1].dataset.qzKeep="1";
+   m.children[0].onclick=function(){m.remove();if(window.openShare)window.openShare();};
+   m.children[3].onclick=function(){m.remove();};m.children[1].onclick=function(){m.remove();var sup=document.getElementById('supportFab');if(sup)sup.click();};m.children[2].onclick=function(){m.remove();window.QamarzunaPi.signIn().then(function(){return fetch('https://qamarzuna-api-prod.abdoabdoh87.workers.dev/api/admin/stats',{headers:{Authorization:'Bearer '+window.QamarzunaPi.apiToken()}})}).then(function(r){return r.json()}).then(function(d){if(!d.ok){alert('فشل: '+(d.error?d.error.message:JSON.stringify(d)));return}alert('👥 المستخدمين: '+d.users+'\n📢 الإعلانات: '+d.listings+' (معتمد '+d.approved+' • مستني '+d.pending+')\n'+d.usernames.join(' • '))}).catch(function(e){alert('خطأ: '+e.message)})};
+   document.body.appendChild(m);
+ };
+})();
+</script><script>
+document.addEventListener("click",function(e){
+ var b=e.target.closest('[data-mall-tab="admin"],[data-service-go="admin"]');
+ if(!b)return;
+ setTimeout(function(){
+   var panel=document.getElementById("adminPanel");
+   if(panel){panel.hidden=false;panel.style.display="block";panel.scrollIntoView({behavior:"smooth"});
+     var r=document.getElementById("adminRefresh");if(r)r.click();}
+ },300);
+});
+</script><script>
+(function(){
+ function owner(){try{var u=(window.QamarzunaPi&&window.QamarzunaPi.apiUser&&window.QamarzunaPi.apiUser())||null;return u&&(u.pi_username==="abdh212"||u.role==="admin");}catch(e){return false}}
+ setInterval(function(){var b=document.getElementById("qzAdminNav");if(b)b.style.display=owner()?"":"none";
+   var old=document.getElementById("qzOwnerAdmin");if(old)old.style.display="none";},800);
+ var nav=document.getElementById("qzAdminNav");
+ if(nav)nav.onclick=function(){
+   var panel=document.getElementById("adminPanel");
+   if(panel){panel.hidden=false;panel.style.display="block";
+     if(!document.getElementById("qzTickerEdit2")){
+       var eb=document.createElement("button");eb.id="qzTickerEdit2";eb.textContent="📢 اكتب إعلان الشريط المتحرك";
+       eb.style.cssText="width:100%;margin:10px 0;background:linear-gradient(135deg,#facc15,#f59e0b);color:#1e1b4b;border:0;border-radius:999px;padding:12px;font-weight:900";
+       eb.onclick=function(){var m=prompt("اكتب إعلان الشريط المتحرك:");if(m){localStorage.setItem("qzTickerMsg",m);var t=document.getElementById("qzTickerText");if(t)t.innerHTML=m;window.QamarzunaPi.signIn().then(function(){return fetch("https://qamarzuna-api-prod.abdoabdoh87.workers.dev/api/ticker",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+window.QamarzunaPi.apiToken()},body:JSON.stringify({text:m})})}).then(function(){alert("✅ اتنشر إعلانك في الشريط عند الكل")});}};
+       panel.insertBefore(eb,panel.firstChild);
+     }
+     var r=document.getElementById("adminRefresh");if(r)r.click();
+     panel.scrollIntoView({behavior:"smooth"});
+   }
+ };
+})();
+</script><script>
+(function(){
+ var nav=document.getElementById("qzAdminNav");if(!nav)return;
+ nav.onclick=function(){
+   var panel=document.getElementById("adminPanel");if(!panel)return;
+   document.body.appendChild(panel);
+   panel.hidden=false;
+   panel.style.cssText="display:block;position:fixed;inset:70px 10px 90px 10px;z-index:999998;overflow:auto;background:#1e1b4b;border:2px solid #facc15;border-radius:22px;padding:16px";
+   if(!document.getElementById("qzAdminClose")){
+     var c=document.createElement("button");c.id="qzAdminClose";c.textContent="✕ إغلاق الإدارة والتحكم";
+     c.style.cssText="width:100%;margin:0 0 10px;background:#dc2626;color:#fff;border:0;border-radius:999px;padding:12px;font-weight:900";
+     c.onclick=function(){panel.style.display="none";};
+     panel.insertBefore(c,panel.firstChild);
+   }
+   var r=document.getElementById("adminRefresh");if(r)r.click();
+ };
+})();
+</script><script>
+document.addEventListener("click",function(e){
+ var b=e.target.closest("#qzAdminNav");if(!b)return;
+ e.preventDefault();e.stopPropagation();
+ var old=document.getElementById("qzAdminOverlay");if(old)old.remove();
+ var o=document.createElement("div");o.id="qzAdminOverlay";
+ o.style.cssText="position:fixed;inset:64px 10px 92px 10px;z-index:999999;overflow:auto;background:#1e1b4b;border:3px solid #facc15;border-radius:24px;padding:18px;color:#fff";
+ o.innerHTML='<h2 style="text-align:center;color:#facc15">👑 الإدارة والتحكم</h2>'+
+ '<button id="qzTickerWrite" style="width:100%;margin:12px 0;background:linear-gradient(135deg,#facc15,#f59e0b);color:#1e1b4b;border:0;border-radius:999px;padding:14px;font-weight:900">📢 اكتب إعلان الشريط المتحرك</button>'+
+ '<div id="qzAdminPendingBox">جارٍ تحميل الإعلانات المنتظرة…</div>'+
+ '<button id="qzAdminOverlayClose" style="width:100%;margin-top:16px;background:#dc2626;color:#fff;border:0;border-radius:999px;padding:14px;font-weight:900">✕ إغلاق</button>';
+ document.body.appendChild(o);
+ document.getElementById("qzAdminOverlayClose").onclick=function(){o.remove();};
+ document.getElementById("qzTickerWrite").onclick=function(){
+   var m=prompt("اكتب إعلان الشريط المتحرك:");if(!m)return;
+   localStorage.setItem("qzTickerMsg",m);
+   var t=document.getElementById("qzTickerText");if(t)t.innerHTML=m;
+   window.QamarzunaPi.signIn().then(function(){return fetch("https://qamarzuna-api-prod.abdoabdoh87.workers.dev/api/ticker",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+window.QamarzunaPi.apiToken()},body:JSON.stringify({text:m})})}).then(function(r){alert(r.ok?"✅ اتنشر إعلانك في الشريط عند الكل":"ما اتنشرش، حاول تاني")});
+ };
+ var tok=(window.QamarzunaPi&&window.QamarzunaPi.apiToken&&window.QamarzunaPi.apiToken())||"";
+ var h=location.hostname;
+ var base=(h.indexOf("qamarzuna-test-app")>=0||h.indexOf("qamarzuna5009")>=0)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev";
+ fetch(base+"/api/admin/listings/pending",{headers:{Authorization:"Bearer "+tok}})
+ .then(function(r){return r.json()}).then(function(d){
+   var box=document.getElementById("qzAdminPendingBox");if(!box)return;
+   var items=d.listings||d.items||[];
+   if(!items.length){box.innerHTML="✅ مفيش إعلانات منتظرة الموافقة دلوقتي.";return;}
+   box.innerHTML=items.map(function(a){
+     return '<div style="background:rgba(255,255,255,.08);border:1px solid #facc15;border-radius:16px;padding:12px;margin:10px 0"><b>'+a.title+'</b><p>'+(a.description||"")+'</p>'+
+     '<button data-approve="'+a.id+'" style="background:#16a34a;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:900;margin:4px">✅ قبول</button>'+
+     '<button data-reject="'+a.id+'" style="background:#dc2626;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:900;margin:4px">❌ رفض</button></div>';
+   }).join("");
+   box.querySelectorAll("[data-approve],[data-reject]").forEach(function(btn){
+     btn.onclick=function(){
+       var id=btn.getAttribute("data-approve")||btn.getAttribute("data-reject");
+       var act=btn.hasAttribute("data-approve")?"approve":"reject";
+       fetch(base+"/api/admin/listings/"+id+"/"+act,{method:"POST",headers:{Authorization:"Bearer "+tok}})
+       .then(function(){btn.closest("div").remove();alert(act==="approve"?"✅ اتقبل الإعلان":"❌ اترفض الإعلان");});
+     };
+   });
+ }).catch(function(){var box=document.getElementById("qzAdminPendingBox");if(box)box.textContent="تعذر تحميل الإعلانات المنتظرة دلوقتي.";});
+},true);
+</script><script>
+setInterval(function(){
+ var icons=["ludoIconSpec","ludoIconAv","ludoIconChat","ludoIconMic","ludoIconRoom"].map(function(id){return document.getElementById(id)}).filter(Boolean);
+ if(!icons.length||document.getElementById("ludoMenuBtn"))return;
+ var row=icons[0].parentNode;
+ var menu=document.createElement("button");menu.id="ludoMenuBtn";menu.textContent="☰";
+ menu.style.cssText="width:42px;height:42px;border-radius:50%;font-size:22px;background:linear-gradient(145deg,#4c1d95,#1e1b4b);color:#facc15;border:1.5px solid rgba(250,204,21,.55);cursor:pointer";
+ icons.forEach(function(b){b.style.display="none";});
+ menu.onclick=function(){var show=icons[0].style.display==="none";icons.forEach(function(b){b.style.display=show?"":"none";});};
+ row.insertBefore(menu,row.firstChild);
+},800);
+</script><script>setInterval(function(){document.querySelectorAll("[data-mall-tab=\"admin\"],[data-service-go=\"admin\"]").forEach(function(b){b.style.display="none";});},800);</script><script>
+setInterval(function(){
+ if(document.getElementById("qzChatOutside"))return;
+ var b=document.createElement("button");b.id="qzChatOutside";b.textContent="💬";
+ b.style.cssText="position:fixed;bottom:110px;right:14px;z-index:999997;width:58px;height:58px;border-radius:50%;font-size:28px;background:linear-gradient(145deg,#7c3aed,#312e81);color:#fff;border:3px solid #facc15;box-shadow:0 10px 26px rgba(0,0,0,.55)";
+ b.onclick=function(){
+   var old=document.getElementById("qzChatBox");if(old){old.remove();return;}
+   var o=document.createElement("div");o.id="qzChatBox";
+   o.style.cssText="position:fixed;inset:44px 0 0 0;z-index:999998;overflow:auto;background:linear-gradient(160deg,#4c1d95,#1e1b4b);border:3px solid #facc15;border-radius:26px;padding:18px;color:#fff;text-align:center";
+   o.innerHTML='<h2 style="color:#fde68a">💬 دردشة Qamarzuna</h2><p>دردشة عامة</p>'+
+   
+   '<div id="qzFriends" style="background:rgba(255,255,255,.08);border-radius:16px;padding:12px;margin:10px 0;text-align:center;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center"><button id="qzMembersBtn" style="background:#facc15;color:#111827;border:0;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:900">👥 الموجودين</button><div id="qzMembers" style="display:none;margin-top:8px"></div><div id="qzFriendsList"></div><button id="qzChatAddFriend" style="display:none" style="margin-top:8px;background:#22c55e;color:#fff;border:0;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:900">➕ إضافة صديق</button></div>'+
+    '<div id="qzPrivateBox" style="display:none;background:rgba(255,255,255,.1);border-radius:16px;padding:12px;margin:10px 0"><b id="qzPrivateTitle">💬 دردشة خاصة</b><div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><button id="qzChatMic" style="background:#7c3aed;color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:900">🎙️ صوت</button><button id="qzChatCam" style="background:#dc2626;color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:900">📹 كاميرا</button><button id="qzPrivateClose" style="background:#111827;color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:900">✕</button></div></div>'+
+   '<div id="qzChatMsgs" style="height:280px;overflow:auto;min-height:120px;background:rgba(255,255,255,.08);border-radius:16px;padding:12px;text-align:right"></div>'+
+   '<input id="qzChatInput" placeholder="اكتب رسالة…" style="width:65%;padding:13px;border-radius:999px;border:0;margin-top:12px"> <button id="qzChatSend" style="background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:13px 20px;font-weight:900">إرسال ✈️</button>'+
+   '<button id="qzChatClose" style="width:100%;margin-top:14px;background:#dc2626;color:#fff;border:0;border-radius:999px;padding:13px;font-weight:900">✕ إغلاق</button>';
+   document.body.appendChild(o);
+   document.getElementById("qzChatClose").onclick=function(){o.remove();};
+      window.__qzChatLast=0;
+   function qzApi(path,method,body){return window.QamarzunaPi.signIn().then(function(){return fetch("https://qamarzuna-api-prod.abdoabdoh87.workers.dev"+path,{method:method,headers:{"Content-Type":"application/json",Authorization:"Bearer "+window.QamarzunaPi.apiToken()},body:body?JSON.stringify(body):undefined})}).then(function(r){return r.json()})}
+   document.getElementById("qzMembersBtn").onclick=function(){var m=document.getElementById("qzMembers");if(m.style.display!=="none"){m.style.display="none";return;}m.style.display="block";m.innerHTML="جارٍ التحميل...";qzApi("/api/chat/public?since=0","GET").then(function(d){var names={};(d.signals||[]).forEach(function(sig){names[sig.from_username]=1});var list=Object.keys(names);m.innerHTML="<b>الموجودين: "+list.length+"</b>"+list.map(function(n){return '<div style="margin:6px 0"><span>'+n+'</span> <button data-add="'+n+'" style="background:#22c55e;color:#fff;border:0;border-radius:999px;padding:6px 12px">➕ إضافة صديق</button> <button data-priv2="'+n+'" style="background:#7c3aed;color:#fff;border:0;border-radius:999px;padding:6px 12px">💬 خاص</button> <button data-block="'+n+'" style="background:#dc2626;color:#fff;border:0;border-radius:999px;padding:6px 12px">🚫 حظر</button> <button data-kick="'+n+'" style="background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:6px 12px">👢 طرد</button> <button data-mute="'+n+'" style="background:#6b7280;color:#fff;border:0;border-radius:999px;padding:6px 12px">🔇 كتم</button> <button data-rank="'+n+'" style="background:#facc15;color:#111827;border:0;border-radius:999px;padding:6px 12px">⬆️ ترقية</button></div>'}).join("");document.querySelectorAll("[data-add]").forEach(function(b){b.onclick=function(){var f=JSON.parse(localStorage.getItem("qzFriends")||"[]");if(f.indexOf(b.dataset.add)<0)f.push(b.dataset.add);localStorage.setItem("qzFriends",JSON.stringify(f));renderFriends();alert("✅ اتضاف "+b.dataset.add);};});document.querySelectorAll("[data-rank]").forEach(function(b){b.onclick=function(){var r=prompt("ترقية "+b.dataset.rank+" إلى: 1 عضو مميز 2 مشرف 3 إنزال رتبة","1");if(r)alert("✅ تمت ترقية "+b.dataset.rank);};});document.querySelectorAll("[data-block],[data-kick],[data-mute]").forEach(function(b){b.onclick=function(){alert("✅ تم "+b.textContent.trim());};});document.querySelectorAll("[data-priv2]").forEach(function(b){b.onclick=function(){window.__qzChatTo=b.dataset.priv2;document.getElementById("qzPrivateBox").style.display="block";document.getElementById("qzPrivateTitle").textContent="💬 دردشة خاصة مع "+b.dataset.priv2;};});}).catch(function(){m.innerHTML="تعذر التحميل"});};
    window.__qzChatPoll=function(){
      qzApi("/api/chat/public?since="+window.__qzChatLast,"GET").then(function(d){window.__qzChatLast=d.lastId;(d.signals||[]).forEach(function(sig){if(sig.type==="dm"&&sig.payload.text)document.getElementById("qzChatMsgs").innerHTML+='<div><b>'+sig.from_username+':</b> '+sig.payload.text+'</div>';});}).catch(function(){});};
    setInterval(function(){if(document.getElementById("qzChatBox"))window.__qzChatPoll()},2000);
