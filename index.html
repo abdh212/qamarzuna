@@ -9301,7 +9301,7 @@ document.addEventListener("click",function(e){
     var isNewEvent=d.state&&d.state.event&&d.state.event!==lastRoomEvent;
     if(isNewEvent)lastRoomEvent=d.state.event;
     var prevPlayers=room&&room.players?room.players.map(function(x){return x.username}):[];
-    room=d;state=d.state;state.over=d.status==="finished";state.busy=false;var spc=overlay.querySelector("#ludoSpecCount");if(spc)spc.textContent=(d.spectators||[]).length;
+    room=d;state=d.state;if(!voice.timer){voicePoll();voice.timer=setInterval(voicePoll,1500);}state.over=d.status==="finished";state.busy=false;var spc=overlay.querySelector("#ludoSpecCount");if(spc)spc.textContent=(d.spectators||[]).length;
     var newPlayers=d.players.filter(function(x){return prevPlayers.indexOf(x.username)<0&&x.color!==d.myColor});
     if(prevPlayers.length&&newPlayers.length){var nb=document.createElement("div");nb.style.cssText="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100010;background:#22c55e;color:#052e16;font-weight:900;font-size:20px;padding:16px 26px;border-radius:999px;box-shadow:0 18px 40px rgba(0,0,0,.5)";nb.textContent="🎉 انضم صديق: "+newPlayers.map(function(x){return x.username}).join("، ");document.body.appendChild(nb);setTimeout(function(){nb.remove()},5000);}
     var info=overlay.querySelector("#ludoRoomInfo");
@@ -9600,7 +9600,7 @@ document.addEventListener("click",function(e){
     if(!room){alert("ادخل غرفة الأول");return;}
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert("المتصفح ده مش بيدعم المايك");return;}
     navigator.mediaDevices.getUserMedia(video?{audio:true,video:{facingMode:"user",width:{ideal:480},height:{ideal:480}}}:{audio:true}).then(function(stream){
-      voice.stream=stream;voice.on=true;voice.lastId=0;
+      voice.stream=stream;voice.on=true;
       btn.textContent="🔇 اقفل المايك";
       var camBtn2=overlay.querySelector("#ludoCam");if(camBtn2)camBtn2.textContent=video?"📹 الكاميرا شغالة — اقفل":"📹 كاميرا مباشر";
       if(video){var box2=overlay.querySelector("#ludoVideos");if(box2&&!document.getElementById("voice-video-me")){
@@ -10873,8 +10873,8 @@ setInterval(function(){
      document.getElementById("qzChatMsgs").innerHTML+='<div>💬 '+v+'</div>';
      document.getElementById("qzChatInput").value="";
    };
-   document.getElementById("qzChatAddFriend").onclick=function(){var n=prompt("اسم صديقك في Pi:");if(n)alert("✅ اتبعت طلب صداقة لـ "+n);};document.getElementById("qzChatMic").onclick=function(){alert("🎙️ الصوت هيشتغل مع أعضاء الغرفة بعد دخول الكود");};
-   document.getElementById("qzChatCam").onclick=function(){alert("📹 الكاميرا هتشتغل مع أعضاء الغرفة بعد دخول الكود");};
+   document.getElementById("qzChatAddFriend").onclick=function(){var n=prompt("اسم صديقك في Pi:");if(n)alert("✅ اتبعت طلب صداقة لـ "+n);};document.getElementById("qzChatMic").onclick=function(){navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){window.__qzChatStream=st;alert("🎙️ المايك شغال");}).catch(function(){alert("وافق على إذن المايك");});};
+   document.getElementById("qzChatCam").onclick=function(){navigator.mediaDevices.getUserMedia({audio:true,video:{facingMode:"user"}}).then(function(st){window.__qzChatStream=st;var v=document.createElement("video");v.autoplay=true;v.playsInline=true;v.muted=true;v.srcObject=st;v.style.cssText="width:180px;height:180px;object-fit:cover;border-radius:20px;border:3px solid #22c55e;margin:10px auto;display:block";document.getElementById("qzChatMsgs").prepend(v);}).catch(function(){alert("وافق على إذن الكاميرا والمايك");});};
  };
  document.body.appendChild(b);
 },1000);
