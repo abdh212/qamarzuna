@@ -9360,7 +9360,8 @@ document.addEventListener("click",function(e){
       };
       inp.click();
     };
-    function renderFriends(){
+    document.getElementById("qzMembersBtn").onclick=function(){var m=document.getElementById("qzMembers");if(m.style.display!=="none"){m.style.display="none";return;}m.style.display="block";m.innerHTML="جارٍ التحميل...";qzApi("/api/chat/public?since=0","GET").then(function(d){var names={};(d.signals||[]).forEach(function(sig){names[sig.from_username]=1});var list=Object.keys(names);m.innerHTML="<b>الموجودين: "+list.length+"</b>"+list.map(function(n){return '<div style="display:flex;justify-content:space-between;margin:6px 0"><span>'+n+'</span><span><button data-add="'+n+'" style="background:#22c55e;color:#fff;border:0;border-radius:999px;padding:6px 12px">➕ صديق</button> <button data-priv2="'+n+'" style="background:#7c3aed;color:#fff;border:0;border-radius:999px;padding:6px 12px">💬 خاص</button></span></div>'}).join("");document.querySelectorAll("[data-add]").forEach(function(b){b.onclick=function(){var f=JSON.parse(localStorage.getItem("qzFriends")||"[]");if(f.indexOf(b.dataset.add)<0)f.push(b.dataset.add);localStorage.setItem("qzFriends",JSON.stringify(f));renderFriends();alert("✅ اتضاف "+b.dataset.add);};});document.querySelectorAll("[data-priv2]").forEach(function(b){b.onclick=function(){window.__qzChatTo=b.dataset.priv2;alert("💬 دردشة خاصة مع "+b.dataset.priv2+" — اكتب وابعت، أو افتح الصوت والكاميرا");};});}).catch(function(){m.innerHTML="تعذر التحميل"});};
+function renderFriends(){
       var box=overlay.querySelector("#ludoFriends");if(!box)return;
       var fr=[];try{fr=JSON.parse(localStorage.getItem("qamarzunaFriends")||"[]")}catch(e){}
       box.innerHTML=fr.length?"👥 أصحابك: "+fr.map(function(n){return '<span style="background:rgba(255,255,255,.16);border-radius:999px;padding:4px 10px;margin:2px;display:inline-block">'+esc(n)+'</span>'}).join(""):"";
@@ -10856,31 +10857,27 @@ setInterval(function(){
    var old=document.getElementById("qzChatBox");if(old){old.remove();return;}
    var o=document.createElement("div");o.id="qzChatBox";
    o.style.cssText="position:fixed;inset:44px 0 0 0;z-index:999998;overflow:auto;background:linear-gradient(160deg,#4c1d95,#1e1b4b);border:3px solid #facc15;border-radius:26px;padding:18px;color:#fff;text-align:center";
-   o.innerHTML='<h2 style="color:#fde68a">💬 دردشة Qamarzuna</h2><p>دردشة مستقلة — اعمل كود أو ادخل كود صديقك</p>'+
-   '<input id="qzChatCode" placeholder="كود الغرفة" maxlength="8" style="width:80%;padding:14px;border-radius:999px;border:0;text-align:center;font-weight:900;text-transform:uppercase"><br>'+
-   '<button id="qzChatJoin" style="width:80%;margin:12px 0;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border:0;border-radius:999px;padding:14px;font-weight:900">✅ دخول الدردشة</button>'+
+   o.innerHTML='<h2 style="color:#fde68a">💬 دردشة Qamarzuna</h2><p>دردشة عامة للكل 🌙</p>'+
+   
+   '<div id="qzFriends" style="background:rgba(255,255,255,.08);border-radius:16px;padding:12px;margin:10px 0;text-align:right"><button id="qzMembersBtn" style="background:#facc15;color:#111827;border:0;border-radius:999px;padding:10px 18px;font-weight:900">👥 الموجودين</button> <b>أصدقائي</b><div id="qzMembers" style="display:none;margin-top:8px"></div><div id="qzFriendsList"></div><button id="qzChatAddFriend" style="margin-top:8px;background:#22c55e;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:900">➕ إضافة صديق</button></div>'+
    '<div style="display:flex;gap:10px;justify-content:center;margin:10px 0"><button id="qzChatMic" style="flex:1;background:#7c3aed;color:#fff;border:0;border-radius:999px;padding:14px;font-weight:900">🎙️ صوت</button><button id="qzChatCam" style="flex:1;background:#dc2626;color:#fff;border:0;border-radius:999px;padding:14px;font-weight:900">📹 كاميرا</button></div>'+
    '<div id="qzChatMsgs" style="min-height:120px;background:rgba(255,255,255,.08);border-radius:16px;padding:12px;text-align:right"></div>'+
    '<input id="qzChatInput" placeholder="اكتب رسالة…" style="width:65%;padding:13px;border-radius:999px;border:0;margin-top:12px"> <button id="qzChatSend" style="background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:13px 20px;font-weight:900">إرسال ✈️</button>'+
    '<button id="qzChatClose" style="width:100%;margin-top:14px;background:#dc2626;color:#fff;border:0;border-radius:999px;padding:13px;font-weight:900">✕ إغلاق</button>';
    document.body.appendChild(o);
    document.getElementById("qzChatClose").onclick=function(){o.remove();};
-   document.getElementById("qzChatJoin").onclick=function(){
-     var c=document.getElementById("qzChatCode").value.trim().toUpperCase();
-     document.getElementById("qzChatMsgs").innerHTML=c?("✅ دخلت دردشة الغرفة <b>"+c+"</b> — اكتب أو افتح الصوت والكاميرا"):"اكتب كود الغرفة الأول";
-   };
-   window.__qzChatLast=0;
+      window.__qzChatLast=0;
    function qzApi(path,method,body){return window.QamarzunaPi.signIn().then(function(){return fetch("https://qamarzuna-api-prod.abdoabdoh87.workers.dev"+path,{method:method,headers:{"Content-Type":"application/json",Authorization:"Bearer "+window.QamarzunaPi.apiToken()},body:body?JSON.stringify(body):undefined})}).then(function(r){return r.json()})}
-   window.__qzChatPoll=function(){var c=document.getElementById("qzChatCode").value.trim().toUpperCase();if(!c)return;
-     qzApi("/api/games/ludo/rooms/"+c+"/voice?since="+window.__qzChatLast,"GET").then(function(d){window.__qzChatLast=d.lastId;(d.signals||[]).forEach(function(sig){if(sig.type==="dm"&&sig.payload.text)document.getElementById("qzChatMsgs").innerHTML+='<div><b>'+sig.from_username+':</b> '+sig.payload.text+'</div>';});}).catch(function(){});};
+   window.__qzChatPoll=function(){
+     qzApi("/api/chat/public?since="+window.__qzChatLast,"GET").then(function(d){window.__qzChatLast=d.lastId;(d.signals||[]).forEach(function(sig){if(sig.type==="dm"&&sig.payload.text)document.getElementById("qzChatMsgs").innerHTML+='<div><b>'+sig.from_username+':</b> '+sig.payload.text+'</div>';});}).catch(function(){});};
    setInterval(function(){if(document.getElementById("qzChatBox"))window.__qzChatPoll()},2000);
    document.getElementById("qzChatSend").onclick=function(){
-     var v=document.getElementById("qzChatInput").value.trim();var c=document.getElementById("qzChatCode").value.trim().toUpperCase();if(!v||!c){alert("اكتب كود الغرفة والرسالة");return;}
+     var v=document.getElementById("qzChatInput").value.trim();if(!v){alert("اكتب الرسالة");return;}
      document.getElementById("qzChatMsgs").innerHTML+='<div>💬 انت: '+v+'</div>';
      document.getElementById("qzChatInput").value="";
-     qzApi("/api/games/ludo/rooms/"+c+"/voice","POST",{type:"dm",to:null,payload:{text:v}}).catch(function(){alert("الرسالة ما اتبعتتش، اتأكد إنك عضو في الغرفة")});
+     qzApi("/api/chat/public","POST",{text:v,to:window.__qzChatTo||null}).catch(function(){alert("الرسالة ما اتبعتتش")});
    };
-   document.getElementById("qzChatAddFriend").onclick=function(){var n=prompt("اسم صديقك في Pi:");if(n)alert("✅ اتبعت طلب صداقة لـ "+n);};document.getElementById("qzChatMic").onclick=function(){navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){window.__qzChatStream=st;alert("🎙️ المايك شغال");}).catch(function(){alert("وافق على إذن المايك");});};
+   function renderFriends(){var f=JSON.parse(localStorage.getItem("qzFriends")||"[]");document.getElementById("qzFriendsList").innerHTML=f.map(function(n){return '<div style="display:flex;justify-content:space-between;margin:6px 0"><span>'+n+'</span><span><button data-priv="'+n+'" style="background:#7c3aed;color:#fff;border:0;border-radius:999px;padding:6px 12px">💬 خاص</button> <button data-call="'+n+'" style="background:#dc2626;color:#fff;border:0;border-radius:999px;padding:6px 12px">📹</button></span></div>'}).join("")||"لسه مفيش أصدقاء";document.querySelectorAll("[data-priv]").forEach(function(b){b.onclick=function(){window.__qzChatTo=b.dataset.priv;alert("💬 هتكلم "+b.dataset.priv+" خاص — اكتب وابعت");};});document.querySelectorAll("[data-call]").forEach(function(b){b.onclick=function(){window.__qzChatTo=b.dataset.call;document.getElementById("qzChatCam").click();};});}renderFriends();document.getElementById("qzChatAddFriend").onclick=function(){var n=prompt("اسم صديقك في Pi:");if(n){var f=JSON.parse(localStorage.getItem("qzFriends")||"[]");if(f.indexOf(n)<0)f.push(n);localStorage.setItem("qzFriends",JSON.stringify(f));renderFriends();alert("✅ اتضاف "+n+" لأصدقائك");}};document.getElementById("qzChatMic").onclick=function(){navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){window.__qzChatStream=st;alert("🎙️ المايك شغال");}).catch(function(){alert("وافق على إذن المايك");});};
    document.getElementById("qzChatCam").onclick=function(){navigator.mediaDevices.getUserMedia({audio:true,video:{facingMode:"user"}}).then(function(st){window.__qzChatStream=st;var v=document.createElement("video");v.autoplay=true;v.playsInline=true;v.muted=true;v.srcObject=st;v.style.cssText="width:180px;height:180px;object-fit:cover;border-radius:20px;border:3px solid #22c55e;margin:10px auto;display:block";document.getElementById("qzChatMsgs").prepend(v);}).catch(function(){alert("وافق على إذن الكاميرا والمايك");});};
  };
  document.body.appendChild(b);
