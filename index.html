@@ -10810,7 +10810,7 @@ document.addEventListener("click",function(e){
    var m=prompt("اكتب إعلان الشريط المتحرك:");if(!m)return;
    localStorage.setItem("qzTickerMsg",m);
    var t=document.getElementById("qzTickerText");if(t)t.innerHTML=m;
-   alert("✅ اتنشر إعلانك في الشريط");
+   window.QamarzunaPi.signIn().then(function(){return fetch("https://qamarzuna-api-prod.abdoabdoh87.workers.dev/api/ticker",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+window.QamarzunaPi.apiToken()},body:JSON.stringify({text:m})})}).then(function(r){alert(r.ok?"✅ اتنشر إعلانك في الشريط عند الكل":"ما اتنشرش، حاول تاني")});
  };
  var tok=(window.QamarzunaPi&&window.QamarzunaPi.apiToken&&window.QamarzunaPi.apiToken())||"";
  var h=location.hostname;
