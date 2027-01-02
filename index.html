@@ -8406,6 +8406,7 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
         return {id:x.id,title:(x.category==="services"?"خدمة جديدة: ":"إعلان جديد: ")+x.title,
           body:(x.city||"")+" · اضغط الإعلانات الحقيقية أو الخدمات للتفاصيل"}});
       render();
+      try{var u=window.QamarzunaPi&&window.QamarzunaPi.apiUser&&window.QamarzunaPi.apiUser();if(u&&(u.pi_username==="abdh212"||u.role==="admin")){window.QamarzunaPi.signIn().then(function(){return fetch("https://qamarzuna-api-prod.abdoabdoh87.workers.dev/api/admin/stats",{headers:{Authorization:"Bearer "+window.QamarzunaPi.apiToken()}})}).then(function(r){return r.json()}).then(function(st){if(st.ok){var seen={};st.usernames.forEach(function(n){if(!seen[n]){seen[n]=1;items.unshift({id:"user-"+n,title:"👥 صديق جديد انضم: "+n,body:"سجل دخوله في قمرزونا 🌙"})}});render();}}).catch(function(){})}}catch(e){}
     }).catch(function(){items=[];render()});
   document.querySelectorAll("[data-notify]").forEach(function(b){
     b.addEventListener("click",function(){
